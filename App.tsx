@@ -20,6 +20,8 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 
+import { spacing } from './src/shared/theme/tokens';
+
 function App() {
   const isDarkMode = useColorScheme() === 'dark';
 
@@ -36,12 +38,22 @@ function AppContent() {
 
   return (
     <View style={styles.container}>
-      {/* Temporary NativeWind check (Step 1.1) – remove in a later step */}
+      {/* Temporary design-token check (Step 1.2) – remove in a later step */}
       <View
-        className="items-center bg-red-500 pb-3"
-        style={{ paddingTop: safeAreaInsets.top + 12 }}
+        className="items-center gap-sm bg-primary px-lg pb-md"
+        style={{ paddingTop: safeAreaInsets.top + spacing.md }}
       >
-        <Text className="text-xl font-bold text-white">NativeWind works</Text>
+        <Text className="text-heading font-bold text-onPrimary">
+          Rasa tokens work
+        </Text>
+        <View className="flex-row gap-sm">
+          <View className="min-h-touch min-w-touch rounded-md bg-surface" />
+          <View className="min-h-touch min-w-touch rounded-md bg-text" />
+          <View className="min-h-touch min-w-touch rounded-md bg-muted" />
+          <View className="min-h-touch min-w-touch rounded-md bg-success" />
+          <View className="min-h-touch min-w-touch rounded-md bg-danger" />
+          <View className="min-h-touch min-w-touch rounded-md bg-warning" />
+        </View>
       </View>
       <NewAppScreen
         templateFileName="App.tsx"
