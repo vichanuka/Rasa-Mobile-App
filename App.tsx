@@ -5,8 +5,16 @@
  * @format
  */
 
+import './global.css';
+
 import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
+import {
+  StatusBar,
+  StyleSheet,
+  Text,
+  useColorScheme,
+  View,
+} from 'react-native';
 import {
   SafeAreaProvider,
   useSafeAreaInsets,
@@ -28,9 +36,16 @@ function AppContent() {
 
   return (
     <View style={styles.container}>
+      {/* Temporary NativeWind check (Step 1.1) – remove in a later step */}
+      <View
+        className="items-center bg-red-500 pb-3"
+        style={{ paddingTop: safeAreaInsets.top + 12 }}
+      >
+        <Text className="text-xl font-bold text-white">NativeWind works</Text>
+      </View>
       <NewAppScreen
         templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
+        safeAreaInsets={{ ...safeAreaInsets, top: 0 }}
       />
     </View>
   );
