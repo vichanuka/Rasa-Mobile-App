@@ -13,7 +13,8 @@ export function AuthStack() {
       <Stack.Screen
         name="Login"
         component={LoginScreen}
-        options={{ title: 'Log in' }}
+        // Login draws its own branded title instead of a header bar.
+        options={{ title: 'Log in', headerShown: false }}
       />
       <Stack.Screen
         name="Register"

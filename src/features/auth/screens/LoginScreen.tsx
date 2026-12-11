@@ -1,51 +1,185 @@
-import { Text, View } from 'react-native';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import {
+  KeyboardAvoidingView,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAppDispatch } from '../../../app/hooks';
-import { PlaceholderScreen } from '../../../dev/PlaceholderScreen';
 import type { AuthStackScreenProps } from '../../../navigation/types';
-import { Button } from '../../../shared/components';
+import { Button, Icon, TextField } from '../../../shared/components';
+import { colors, spacing } from '../../../shared/theme/tokens';
 import { loggedIn } from '../authSlice';
+import { loginSchema, type LoginFormValues } from '../schemas';
 
-// Placeholder – the real login form is built in Step 3.2.
+// TEMPORARY: stands in for the DummyJSON request until Step 3.3.
+const wait = (ms: number) =>
+  new Promise<void>(resolve => setTimeout(resolve, ms));
+
 export function LoginScreen({
   navigation,
   route,
 }: AuthStackScreenProps<'Login'>) {
   const dispatch = useAppDispatch();
+  const insets = useSafeAreaInsets();
   const prefillUsername = route.params?.prefillUsername;
 
-  // TEMPORARY: pretends to log in until the real DummyJSON login (Step 3.3).
-  const fakeLogin = () =>
+  const {
+    control,
+    handleSubmit,
+    setValue,
+    setFocus,
+    formState: { isSubmitting },
+  } = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { username: prefillUsername ?? '', password: '' },
+    // Check a field when the user leaves it, then re-check on every keystroke.
+    mode: 'onTouched',
+  });
+
+  // Coming back from Register with a username: fill it in and jump to password.
+  useEffect(() => {
+    if (prefillUsername) {
+      setValue('username', prefillUsername, { shouldValidate: true });
+      setFocus('password');
+    }
+  }, [prefillUsername, setValue, setFocus]);
+
+  // Only called when the schema passes. Step 3.3 swaps this for the real API call.
+  const onSubmit = async (values: LoginFormValues) => {
+    await wait(800);
     dispatch(
       loggedIn({
         token: 'fake-token',
         user: {
           id: 1,
-          username: 'emilys',
+          username: values.username,
           firstName: 'Emily',
           lastName: 'Johnson',
           email: 'emily.johnson@x.dummyjson.com',
         },
       }),
     );
+  };
+
+  // Validates first; calls onSubmit only if every field passes.
+  const submit = handleSubmit(onSubmit);
 
   return (
-    <PlaceholderScreen name="Login" icon="log-in">
-      {prefillUsername ? (
-        <Text className="text-body text-text dark:text-text-dark">
-          Received param prefillUsername ={' '}
-          <Text className="font-bold text-primary">{prefillUsername}</Text>
-        </Text>
-      ) : null}
-      <View className="w-full gap-md">
-        <Button title="Fake login" icon="log-in" onPress={fakeLogin} />
-        <Button
-          title="Go to Register"
-          variant="secondary"
-          icon="user-plus"
-          onPress={() => navigation.navigate('Register')}
-        />
-      </View>
-    </PlaceholderScreen>
+    <KeyboardAvoidingView
+      // Edge-to-edge Android doesn't resize the window for the keyboard,
+      // so add padding on both platforms.
+      behavior="padding"
+      className="flex-1 bg-background dark:bg-background-dark"
+    >
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerClassName="flex-grow justify-center gap-xl p-xl"
+        // Safe-area insets are only known at runtime, so they stay as a style.
+        contentContainerStyle={{
+          paddingTop: insets.top + spacing.xl,
+          paddingBottom: insets.bottom + spacing.xl,
+        }}
+      >
+        {/* Brand */}
+        <View className="items-center gap-sm">
+          <View className="h-20 w-20 items-center justify-center rounded-full bg-primary dark:bg-primary-dark">
+            <Icon name="book-open" size={36} color={colors.onPrimary} />
+          </View>
+          <Text className="text-display font-bold text-text dark:text-text-dark">
+            Rasa
+          </Text>
+          <Text className="text-center text-body text-muted dark:text-muted-dark">
+            Log in to discover and save recipes
+          </Text>
+        </View>
+
+        {/* Form */}
+        <View className="gap-lg">
+          <Controller
+            control={control}
+            name="username"
+            render={({ field, fieldState }) => (
+              <TextField
+                ref={field.ref}
+                label="Username"
+                icon="user"
+                placeholder="e.g. emilys"
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="username"
+                textContentType="username"
+                returnKeyType="next"
+                submitBehavior="submit"
+                onSubmitEditing={() => setFocus('password')}
+                value={field.value}
+                onChangeText={field.onChange}
+                onBlur={field.onBlur}
+                error={fieldState.error?.message}
+                editable={!isSubmitting}
+              />
+            )}
+          />
+
+          <Controller
+            control={control}
+            name="password"
+            render={({ field, fieldState }) => (
+              <TextField
+                ref={field.ref}
+                label="Password"
+                icon="lock"
+                placeholder="Your password"
+                secureTextEntry
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="password"
+                textContentType="password"
+                returnKeyType="go"
+                onSubmitEditing={() => submit()}
+                value={field.value}
+                onChangeText={field.onChange}
+                onBlur={field.onBlur}
+                error={fieldState.error?.message}
+                editable={!isSubmitting}
+              />
+            )}
+          />
+
+          <Button
+            title={isSubmitting ? 'Logging in…' : 'Log in'}
+            icon="log-in"
+            loading={isSubmitting}
+            onPress={submit}
+          />
+
+          <Text className="text-center text-caption text-muted dark:text-muted-dark">
+            Test account: emilys / emilyspass
+          </Text>
+        </View>
+
+        {/* Switch to Register */}
+        <View className="flex-row items-center justify-center">
+          <Text className="text-body text-muted dark:text-muted-dark">
+            New to Rasa?
+          </Text>
+          <Pressable
+            onPress={() => navigation.navigate('Register')}
+            disabled={isSubmitting}
+            accessibilityRole="link"
+            className="min-h-touch justify-center px-sm"
+          >
+            <Text className="text-body font-semibold text-primary dark:text-primary-dark">
+              Create account
+            </Text>
+          </Pressable>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
