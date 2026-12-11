@@ -2,6 +2,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { AuthStack } from './AuthStack';
+import { MainTabs } from './MainTabs';
 import { lightNavigationTheme } from './theme';
 import type { RootStackParamList } from './types';
 
@@ -9,13 +10,17 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 
 /**
  * Top-level navigator.
- * For now it only has the Auth flow; Step 2.3 adds the Main tabs and
- * Step 2.4 switches between them based on whether the user is logged in.
+ * TEMPORARY: opens on the Main tabs so they can be checked. Step 2.4 replaces
+ * this with a switch – Auth when logged out, Main when logged in.
  */
 export function RootNavigator() {
   return (
     <NavigationContainer theme={lightNavigationTheme}>
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Navigator
+        initialRouteName="Main"
+        screenOptions={{ headerShown: false }}
+      >
+        <Stack.Screen name="Main" component={MainTabs} />
         <Stack.Screen name="Auth" component={AuthStack} />
       </Stack.Navigator>
     </NavigationContainer>

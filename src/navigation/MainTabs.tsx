@@ -1,0 +1,57 @@
+import {
+  createBottomTabNavigator,
+  type BottomTabNavigationOptions,
+} from '@react-navigation/bottom-tabs';
+import type { RouteProp } from '@react-navigation/native';
+
+import { FavouritesScreen } from '../features/favourites/screens/FavouritesScreen';
+import { ProfileScreen } from '../features/settings/screens/ProfileScreen';
+import { Icon, type IconName } from '../shared/components';
+import { colors } from '../shared/theme/tokens';
+import { HomeStack } from './HomeStack';
+import type { MainTabParamList } from './types';
+
+const Tab = createBottomTabNavigator<MainTabParamList>();
+
+const tabIcons: Record<keyof MainTabParamList, IconName> = {
+  HomeTab: 'home',
+  FavouritesTab: 'heart',
+  ProfileTab: 'user',
+};
+
+// Defined outside the component so the icon renderer isn't re-created on every render.
+const screenOptions = ({
+  route,
+}: {
+  route: RouteProp<MainTabParamList>;
+}): BottomTabNavigationOptions => ({
+  tabBarActiveTintColor: colors.primary.DEFAULT,
+  tabBarInactiveTintColor: colors.muted.DEFAULT,
+  tabBarIcon: ({ color, size }) => (
+    <Icon name={tabIcons[route.name]} color={color} size={size} />
+  ),
+});
+
+/** Bottom tabs shown to a logged-in user. */
+export function MainTabs() {
+  return (
+    <Tab.Navigator screenOptions={screenOptions}>
+      <Tab.Screen
+        name="HomeTab"
+        component={HomeStack}
+        // HomeStack draws its own header (it changes between list and details).
+        options={{ title: 'Home', headerShown: false }}
+      />
+      <Tab.Screen
+        name="FavouritesTab"
+        component={FavouritesScreen}
+        options={{ title: 'Favourites' }}
+      />
+      <Tab.Screen
+        name="ProfileTab"
+        component={ProfileScreen}
+        options={{ title: 'Profile' }}
+      />
+    </Tab.Navigator>
+  );
+}
