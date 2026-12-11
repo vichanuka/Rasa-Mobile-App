@@ -1,20 +1,31 @@
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 
+import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { PlaceholderScreen } from '../../../dev/PlaceholderScreen';
-import type { MainTabScreenProps } from '../../../navigation/types';
 import { Button } from '../../../shared/components';
+import { loggedOut, selectCurrentUser } from '../../auth/authSlice';
 
-// Placeholder – user details, logout and the theme toggle come in Steps 3.5 and 7.1.
-export function ProfileScreen({ navigation }: MainTabScreenProps<'ProfileTab'>) {
+// Placeholder – the full profile (avatar, email) and theme toggle come in Steps 3.5 and 7.1.
+export function ProfileScreen() {
+  const dispatch = useAppDispatch();
+  const user = useAppSelector(selectCurrentUser);
+
   return (
     <PlaceholderScreen name="Profile" icon="user">
+      {user ? (
+        <Text className="text-body text-text dark:text-text-dark">
+          Logged in as{' '}
+          <Text className="font-bold text-primary">
+            {user.firstName} {user.lastName}
+          </Text>
+        </Text>
+      ) : null}
       <View className="w-full">
-        {/* Temporary until Step 2.4 switches flows based on login state */}
         <Button
-          title="Open Login screen (temporary)"
+          title="Log out"
           variant="secondary"
-          icon="log-in"
-          onPress={() => navigation.navigate('Auth', { screen: 'Login' })}
+          icon="log-out"
+          onPress={() => dispatch(loggedOut())}
         />
       </View>
     </PlaceholderScreen>

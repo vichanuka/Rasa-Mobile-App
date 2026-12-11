@@ -1,12 +1,14 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 
+import authReducer from '../features/auth/authSlice';
 import settingsReducer from '../features/settings/settingsSlice';
 
 /**
- * Every feature's reducer is registered here. Later steps add auth, favourites
+ * Every feature's reducer is registered here. Later steps add favourites
  * and the RTK Query API slices (plus their middleware).
  */
 const rootReducer = combineReducers({
+  auth: authReducer,
   settings: settingsReducer,
 });
 
