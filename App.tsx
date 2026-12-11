@@ -20,7 +20,8 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 
-import { spacing } from './src/shared/theme/tokens';
+import { Icon } from './src/shared/components/Icon';
+import { colors, spacing } from './src/shared/theme/tokens';
 
 function App() {
   const isDarkMode = useColorScheme() === 'dark';
@@ -53,6 +54,21 @@ function AppContent() {
           <View className="min-h-touch min-w-touch rounded-md bg-success" />
           <View className="min-h-touch min-w-touch rounded-md bg-danger" />
           <View className="min-h-touch min-w-touch rounded-md bg-warning" />
+        </View>
+        {/* Temporary Feather icon check (Step 1.3) */}
+        <View className="flex-row gap-sm">
+          <View className="min-h-touch min-w-touch items-center justify-center rounded-md bg-surface">
+            <Icon name="heart" color={colors.primary.DEFAULT} />
+          </View>
+          <View className="min-h-touch min-w-touch items-center justify-center rounded-md bg-surface">
+            <Icon name="home" />
+          </View>
+          <View className="min-h-touch min-w-touch items-center justify-center rounded-md bg-surface">
+            <Icon name="user" color={colors.muted.DEFAULT} />
+          </View>
+          <View className="min-h-touch min-w-touch items-center justify-center rounded-md bg-surface">
+            <Icon name="wifi-off" color={colors.danger.DEFAULT} />
+          </View>
         </View>
       </View>
       <NewAppScreen
