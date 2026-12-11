@@ -6,6 +6,11 @@ import { useState, type ReactNode } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useAppDispatch, useAppSelector } from '../app/hooks';
+import {
+  selectThemeMode,
+  toggleThemeMode,
+} from '../features/settings/settingsSlice';
 import {
   Button,
   EmptyState,
@@ -42,6 +47,8 @@ export function ComponentGallery() {
   const [isSaving, setIsSaving] = useState(false);
   const [username, setUsername] = useState('');
   const [retries, setRetries] = useState(0);
+  const dispatch = useAppDispatch();
+  const themeMode = useAppSelector(selectThemeMode);
 
   const usernameError =
     username.length > 0 && username.length < 3
@@ -70,6 +77,20 @@ export function ComponentGallery() {
           Component gallery
         </Text>
       </View>
+
+      {/* Step 2.1 check: value comes from the Redux store, button dispatches an action */}
+      <Section title="Redux store">
+        <Text className="text-body text-text dark:text-text-dark">
+          settings.themeMode ={' '}
+          <Text className="font-bold text-primary">{themeMode}</Text>
+        </Text>
+        <Button
+          title="Dispatch toggleThemeMode()"
+          variant="secondary"
+          icon="repeat"
+          onPress={() => dispatch(toggleThemeMode())}
+        />
+      </Section>
 
       <Section title="Buttons">
         <Button
