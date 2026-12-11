@@ -14,12 +14,10 @@ import { useAppDispatch } from '../../../app/hooks';
 import type { AuthStackScreenProps } from '../../../navigation/types';
 import { Button, Icon, TextField } from '../../../shared/components';
 import { colors, spacing } from '../../../shared/theme/tokens';
+import { useLoginMutation } from '../authApi';
+import { getLoginErrorMessage } from '../authErrors';
 import { loggedIn } from '../authSlice';
 import { loginSchema, type LoginFormValues } from '../schemas';
-
-// TEMPORARY: stands in for the DummyJSON request until Step 3.3.
-const wait = (ms: number) =>
-  new Promise<void>(resolve => setTimeout(resolve, ms));
 
 export function LoginScreen({
   navigation,
@@ -28,13 +26,15 @@ export function LoginScreen({
   const dispatch = useAppDispatch();
   const insets = useSafeAreaInsets();
   const prefillUsername = route.params?.prefillUsername;
+  const [login] = useLoginMutation();
 
   const {
     control,
     handleSubmit,
     setValue,
     setFocus,
-    formState: { isSubmitting },
+    setError,
+    formState: { isSubmitting, errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { username: prefillUsername ?? '', password: '' },
@@ -50,21 +50,18 @@ export function LoginScreen({
     }
   }, [prefillUsername, setValue, setFocus]);
 
-  // Only called when the schema passes. Step 3.3 swaps this for the real API call.
+  // Only called when the schema passes. While this runs, `isSubmitting` is true.
   const onSubmit = async (values: LoginFormValues) => {
-    await wait(800);
-    dispatch(
-      loggedIn({
-        token: 'fake-token',
-        user: {
-          id: 1,
-          username: values.username,
-          firstName: 'Emily',
-          lastName: 'Johnson',
-          email: 'emily.johnson@x.dummyjson.com',
-        },
-      }),
-    );
+    const result = await login(values);
+
+    if ('error' in result) {
+      // A form-level error (not tied to one field). It is cleared on the next submit.
+      setError('root.server', { message: getLoginErrorMessage(result.error) });
+      return;
+    }
+
+    // Logged in: the root navigator sees the token and switches to the tabs.
+    dispatch(loggedIn(result.data));
   };
 
   // Validates first; calls onSubmit only if every field passes.
@@ -150,6 +147,23 @@ export function LoginScreen({
               />
             )}
           />
+
+          {errors.root?.server ? (
+            <View
+              accessibilityRole="alert"
+              accessibilityLiveRegion="polite"
+              className="flex-row items-center gap-sm rounded-md border border-danger bg-danger/10 p-md dark:border-danger-dark"
+            >
+              <Icon
+                name="alert-circle"
+                size={20}
+                color={colors.danger.DEFAULT}
+              />
+              <Text className="flex-1 text-label text-danger dark:text-danger-dark">
+                {errors.root.server.message}
+              </Text>
+            </View>
+          ) : null}
 
           <Button
             title={isSubmitting ? 'Logging in…' : 'Log in'}

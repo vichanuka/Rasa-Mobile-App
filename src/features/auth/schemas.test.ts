@@ -40,12 +40,12 @@ describe('loginSchema', () => {
   });
 
   it('rejects a short username and password', () => {
-    expect(firstErrors(loginSchema, { username: 'em', password: '123' })).toEqual(
-      {
-        username: 'Username must be at least 3 characters',
-        password: 'Password must be at least 6 characters',
-      },
-    );
+    expect(
+      firstErrors(loginSchema, { username: 'em', password: '123' }),
+    ).toEqual({
+      username: 'Username must be at least 3 characters',
+      password: 'Password must be at least 6 characters',
+    });
   });
 
   it('trims spaces around the username', () => {
@@ -83,9 +83,9 @@ describe('registerSchema', () => {
   });
 
   it('rejects names containing numbers', () => {
-    expect(firstErrors(registerSchema, { ...valid, firstName: 'R2D2' })).toEqual(
-      { firstName: 'First name can only contain letters' },
-    );
+    expect(
+      firstErrors(registerSchema, { ...valid, firstName: 'R2D2' }),
+    ).toEqual({ firstName: 'First name can only contain letters' });
   });
 
   it.each([

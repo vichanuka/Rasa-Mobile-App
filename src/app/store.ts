@@ -1,15 +1,17 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 
+import { authApi } from '../features/auth/authApi';
 import authReducer from '../features/auth/authSlice';
 import settingsReducer from '../features/settings/settingsSlice';
 
 /**
  * Every feature's reducer is registered here. Later steps add favourites
- * and the RTK Query API slices (plus their middleware).
+ * and the TheMealDB API slice.
  */
 const rootReducer = combineReducers({
   auth: authReducer,
   settings: settingsReducer,
+  [authApi.reducerPath]: authApi.reducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;
@@ -22,6 +24,9 @@ export function setupStore(preloadedState?: Partial<RootState>) {
   return configureStore({
     reducer: rootReducer,
     preloadedState,
+    // RTK Query's middleware handles request lifecycles and caching.
+    middleware: getDefaultMiddleware =>
+      getDefaultMiddleware().concat(authApi.middleware),
   });
 }
 
