@@ -1,0 +1,67 @@
+import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
+import type {
+  CompositeScreenProps,
+  NavigatorScreenParams,
+} from '@react-navigation/native';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+
+/**
+ * Every route in the app and the params it receives.
+ * `undefined` = the screen takes no params.
+ */
+
+// Auth flow (shown when logged out)
+export type AuthStackParamList = {
+  // After registering, Login can pre-fill the new username.
+  Login: { prefillUsername?: string } | undefined;
+  Register: undefined;
+};
+
+// Home tab: list → details. Details gets only the meal id, never the whole object.
+export type HomeStackParamList = {
+  HomeList: undefined;
+  Details: { mealId: string };
+};
+
+// Bottom tabs (shown when logged in)
+export type MainTabParamList = {
+  HomeTab: NavigatorScreenParams<HomeStackParamList>;
+  FavouritesTab: undefined;
+  ProfileTab: undefined;
+};
+
+// Root: switches between the two flows
+export type RootStackParamList = {
+  Auth: NavigatorScreenParams<AuthStackParamList>;
+  Main: NavigatorScreenParams<MainTabParamList>;
+};
+
+/* ---------- Screen prop helpers (use these in screen components) ---------- */
+
+export type RootStackScreenProps<T extends keyof RootStackParamList> =
+  NativeStackScreenProps<RootStackParamList, T>;
+
+export type AuthStackScreenProps<T extends keyof AuthStackParamList> =
+  CompositeScreenProps<
+    NativeStackScreenProps<AuthStackParamList, T>,
+    RootStackScreenProps<keyof RootStackParamList>
+  >;
+
+export type MainTabScreenProps<T extends keyof MainTabParamList> =
+  CompositeScreenProps<
+    BottomTabScreenProps<MainTabParamList, T>,
+    RootStackScreenProps<keyof RootStackParamList>
+  >;
+
+export type HomeStackScreenProps<T extends keyof HomeStackParamList> =
+  CompositeScreenProps<
+    NativeStackScreenProps<HomeStackParamList, T>,
+    MainTabScreenProps<keyof MainTabParamList>
+  >;
+
+// Gives `useNavigation()` the app's route types without passing generics each time.
+declare global {
+  namespace ReactNavigation {
+    interface RootParamList extends RootStackParamList {}
+  }
+}

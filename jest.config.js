@@ -11,6 +11,8 @@ const packagesToTransform = [
   'react-native-safe-area-context',
   // Icons
   '@react-native-vector-icons',
+  // Navigation
+  '@react-navigation',
   // State management
   'react-redux',
   '@reduxjs/toolkit',
