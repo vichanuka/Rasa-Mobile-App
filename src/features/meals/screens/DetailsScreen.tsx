@@ -1,5 +1,6 @@
 import { useCallback, useEffect, type ReactNode } from 'react';
 import { Alert, Linking, ScrollView, Text, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { DetailsScreenProps } from '../../../navigation/types';
@@ -17,7 +18,7 @@ import { useThemeColors } from '../../../shared/theme/useThemeColors';
 import { FavouriteButton } from '../../favourites/components/FavouriteButton';
 import { MealImage } from '../components/MealImage';
 import { ShareRecipeButton } from '../components/ShareRecipeButton';
-import { toInstructionSteps } from '../mealMappers';
+import { toCookingSteps } from '../mealMappers';
 import { useGetMealByIdQuery } from '../mealsApi';
 import type { Meal } from '../types';
 
@@ -34,6 +35,9 @@ export function DetailsScreen({ navigation, route }: DetailsScreenProps) {
     error,
     refetch,
   } = useGetMealByIdQuery(mealId);
+  // Cooking mode is a root-level screen (above the tabs), and Details lives in
+  // two stacks: useNavigation() (typed with the root routes) reaches it from both.
+  const rootNavigation = useNavigation();
 
   // Top-right share button, shown once the recipe is known (not while
   // loading / on error / when not found).
@@ -72,14 +76,28 @@ export function DetailsScreen({ navigation, route }: DetailsScreenProps) {
     );
   }
 
-  return <MealDetails meal={meal} />;
+  return (
+    <MealDetails
+      meal={meal}
+      onStartCooking={() =>
+        rootNavigation.navigate('CookingMode', { mealId: meal.id })
+      }
+    />
+  );
 }
 
 /* ------------------------------------------------------------------------ */
 
-function MealDetails({ meal }: { meal: Meal }) {
+function MealDetails({
+  meal,
+  onStartCooking,
+}: {
+  meal: Meal;
+  onStartCooking: () => void;
+}) {
   const insets = useSafeAreaInsets();
-  const steps = toInstructionSteps(meal.instructions);
+  // Same steps as Cooking mode, so the numbering matches.
+  const steps = toCookingSteps(meal.instructions);
 
   return (
     <ScrollView
@@ -90,7 +108,7 @@ function MealDetails({ meal }: { meal: Meal }) {
         uri={meal.thumbnail}
         size="large"
         accessibilityLabel={`Photo of ${meal.name}`}
-        className="aspect-[4/3] max-h-[420px] w-full"
+        className="aspect-video max-h-[240px] w-full"
       />
 
       {/* Readable line length on tablets: content is capped and centred */}
@@ -172,12 +190,23 @@ function MealDetails({ meal }: { meal: Meal }) {
           )}
         </Section>
 
+        {/* Main action: step-by-step cooking (only if there are steps) */}
+        {steps.length > 0 ? (
+          <Button
+            title="Start cooking"
+            icon="play"
+            onPress={onStartCooking}
+            accessibilityLabel={`Start cooking ${meal.name}, step by step`}
+          />
+        ) : null}
+
         {/* External links */}
         {meal.youtubeUrl || meal.sourceUrl ? (
           <View className="gap-md">
             {meal.youtubeUrl ? (
               <Button
                 title="Watch on YouTube"
+                variant="secondary"
                 icon="youtube"
                 onPress={() => openLink(meal.youtubeUrl)}
               />

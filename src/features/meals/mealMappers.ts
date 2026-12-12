@@ -137,6 +137,39 @@ export function toInstructionSteps(instructions: string): string[] {
     .filter(Boolean);
 }
 
+/** A sentence end followed by the start of the next sentence. */
+const SENTENCE_BREAK = /(?<=[.!?])\s+(?=[A-Z(])/;
+/** Sentences shorter than this are joined to the previous step. */
+const MIN_STEP_LENGTH = 40;
+
+/**
+ * Steps for the recipe (Details list and Cooking mode – both use this so the
+ * numbering matches). Usually the same as toInstructionSteps, but some
+ * TheMealDB recipes are one long paragraph: those are split into sentences,
+ * joining very short sentences to the one before, so Cooking mode never
+ * shows one huge step.
+ */
+export function toCookingSteps(instructions: string): string[] {
+  const steps = toInstructionSteps(instructions);
+  if (steps.length !== 1) {
+    return steps;
+  }
+
+  const sentences = steps[0].split(SENTENCE_BREAK).filter(Boolean);
+  return sentences.reduce<string[]>((result, sentence) => {
+    const last = result[result.length - 1];
+    if (
+      last !== undefined &&
+      (sentence.length < MIN_STEP_LENGTH || last.length < MIN_STEP_LENGTH)
+    ) {
+      result[result.length - 1] = `${last} ${sentence}`;
+    } else {
+      result.push(sentence);
+    }
+    return result;
+  }, []);
+}
+
 /** Public TheMealDB web page for a recipe (opens in any browser). */
 export const mealPageUrl = (id: string) =>
   `https://www.themealdb.com/meal/${id}`;

@@ -45,6 +45,11 @@ export type MainTabParamList = {
 export type RootStackParamList = {
   Auth: NavigatorScreenParams<AuthStackParamList>;
   Main: NavigatorScreenParams<MainTabParamList>;
+  /**
+   * Step-by-step cooking (full screen, above the tabs so it works from both
+   * the Home and the Favourites Details screen). Gets only the meal id.
+   */
+  CookingMode: { mealId: string };
 };
 
 /* ---------- Screen prop helpers (use these in screen components) ---------- */

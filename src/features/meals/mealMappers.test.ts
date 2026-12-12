@@ -3,6 +3,7 @@ import {
   normaliseSearchTerm,
   thumbnailUrl,
   toIngredients,
+  toCookingSteps,
   toInstructionSteps,
   toMeal,
   toMealSearchResult,
@@ -253,5 +254,41 @@ describe('toShareMessage', () => {
         'Shared from Rasa',
       ].join('\n'),
     );
+  });
+});
+
+describe('toCookingSteps', () => {
+  it('keeps recipes that already have one step per line', () => {
+    expect(toCookingSteps('1. Boil water.\r\n2. Add pasta.')).toEqual([
+      'Boil water.',
+      'Add pasta.',
+    ]);
+  });
+
+  it('splits a one-paragraph recipe into sentences', () => {
+    expect(
+      toCookingSteps(
+        'Heat the oil in a large pan over a medium heat. Add the onions and fry until soft and golden. Stir in the spices and cook for one minute.',
+      ),
+    ).toEqual([
+      'Heat the oil in a large pan over a medium heat.',
+      'Add the onions and fry until soft and golden.',
+      'Stir in the spices and cook for one minute.',
+    ]);
+  });
+
+  it('joins very short sentences to the step before', () => {
+    expect(
+      toCookingSteps(
+        'Preheat the oven to 180°C and grease a baking tin. Mix well. Bake for twenty five minutes until golden brown.',
+      ),
+    ).toEqual([
+      'Preheat the oven to 180°C and grease a baking tin. Mix well.',
+      'Bake for twenty five minutes until golden brown.',
+    ]);
+  });
+
+  it('returns no steps for empty instructions', () => {
+    expect(toCookingSteps('  \r\n ')).toEqual([]);
   });
 });

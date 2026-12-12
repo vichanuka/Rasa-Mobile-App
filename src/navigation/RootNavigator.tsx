@@ -8,6 +8,7 @@ import {
   selectIsRestoringSession,
 } from '../features/auth/authSlice';
 import { restoreSession } from '../features/auth/authThunks';
+import { CookingModeScreen } from '../features/meals/screens/CookingModeScreen';
 import { AuthStack } from './AuthStack';
 import { MainTabs } from './MainTabs';
 import { SplashScreen } from './SplashScreen';
@@ -44,7 +45,18 @@ export function RootNavigator() {
     <NavigationContainer theme={navigationThemeFor(colorMode)}>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {isLoggedIn ? (
-          <Stack.Screen name="Main" component={MainTabs} />
+          <>
+            <Stack.Screen name="Main" component={MainTabs} />
+            <Stack.Screen
+              name="CookingMode"
+              component={CookingModeScreen}
+              // Covers the tab bar: one focused task, no distractions.
+              options={{
+                presentation: 'fullScreenModal',
+                animation: 'slide_from_bottom',
+              }}
+            />
+          </>
         ) : (
           <Stack.Screen
             name="Auth"
