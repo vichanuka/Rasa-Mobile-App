@@ -1,5 +1,7 @@
 import {
+  categoryBatch,
   mergeCategoryLists,
+  nextCategoryBatch,
   normaliseSearchTerm,
   thumbnailUrl,
   toIngredients,
@@ -290,5 +292,39 @@ describe('toCookingSteps', () => {
 
   it('returns no steps for empty instructions', () => {
     expect(toCookingSteps('  \r\n ')).toEqual([]);
+  });
+});
+
+describe('category batches ("All" loads 3 categories at a time)', () => {
+  // TheMealDB's 14 categories, in the order categories.php returns them.
+  const names = [
+    'Beef',
+    'Chicken',
+    'Dessert',
+    'Lamb',
+    'Miscellaneous',
+    'Pasta',
+    'Pork',
+    'Seafood',
+    'Side',
+    'Starter',
+    'Vegan',
+    'Vegetarian',
+    'Breakfast',
+    'Goat',
+  ];
+
+  it('splits the categories into batches of 3, in order', () => {
+    expect(categoryBatch(names, 0)).toEqual(['Beef', 'Chicken', 'Dessert']);
+    expect(categoryBatch(names, 1)).toEqual(['Lamb', 'Miscellaneous', 'Pasta']);
+    expect(categoryBatch(names, 4)).toEqual(['Breakfast', 'Goat']);
+    expect(categoryBatch(names, 5)).toEqual([]);
+  });
+
+  it('knows when there is no next batch', () => {
+    expect(nextCategoryBatch(names, 0)).toBe(1);
+    expect(nextCategoryBatch(names, 3)).toBe(4);
+    expect(nextCategoryBatch(names, 4)).toBeUndefined();
+    expect(nextCategoryBatch([], 0)).toBeUndefined();
   });
 });

@@ -1,5 +1,5 @@
 import { skipToken } from '@reduxjs/toolkit/query';
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { FlatList, RefreshControl, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -13,13 +13,19 @@ import {
 } from '../../../shared/components';
 import { spacing } from '../../../shared/theme/tokens';
 import { useThemeColors } from '../../../shared/theme/useThemeColors';
+import { useIsOffline } from '../../offline/networkStatus';
 import { UpdatedLabel } from '../../offline/UpdatedLabel';
 import { CategoryCircles } from '../components/CategoryCircles';
 import { HomeHeader } from '../components/HomeHeader';
+import {
+  LoadMoreFooter,
+  type LoadMoreState,
+} from '../components/LoadMoreFooter';
 import { MealCard } from '../components/MealCard';
 import { ALL_CATEGORY, isAllCategory } from '../mealMappers';
 import {
-  useGetAllMealsQuery,
+  combineMealPages,
+  useGetAllMealsPagesInfiniteQuery,
   useGetCategoriesQuery,
   useGetMealsByCategoryQuery,
 } from '../mealsApi';
@@ -57,17 +63,63 @@ export function HomeScreen({
     [navigation],
   );
 
-  // Exactly one of these runs: every category combined ("All"), or one
+  const isOffline = useIsOffline();
+  // "All" loads 3 categories at a time; it needs the category names first.
+  const categoryNames = useMemo(
+    () => categoriesQuery.data?.map(category => category.name),
+    [categoriesQuery.data],
+  );
+
+  // Exactly one of these runs: "All" (in batches as you scroll), or one
   // category. skipToken = don't request.
-  const allMealsQuery = useGetAllMealsQuery(showAll ? undefined : skipToken);
+  const allMealsQuery = useGetAllMealsPagesInfiniteQuery(
+    showAll && categoryNames?.length ? categoryNames : skipToken,
+  );
   const categoryMealsQuery = useGetMealsByCategoryQuery(
     showAll ? skipToken : selectedCategory,
   );
   const mealsQuery = showAll ? allMealsQuery : categoryMealsQuery;
   // `currentData` is only ever the SELECTED category's meals. (`data` would
   // keep showing the previous category while the new one loads.)
-  const mealList = mealsQuery.currentData;
+  const allPages = allMealsQuery.currentData?.pages;
+  const allMealList = useMemo(
+    () => (allPages ? combineMealPages(allPages) : undefined),
+    [allPages],
+  );
+  const mealList = showAll ? allMealList : categoryMealsQuery.currentData;
   const meals = mealList?.meals;
+
+  // "All": load the next batch when the user nears the end of the list –
+  // never twice at once, and not again after a failure (the footer offers
+  // "Try again" instead, so a broken connection isn't retried in a loop).
+  const {
+    hasNextPage,
+    isFetching: isFetchingAll,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  } = allMealsQuery;
+  const loadMore = useCallback(() => {
+    if (hasNextPage && !isFetchingAll) {
+      fetchNextPage();
+    }
+  }, [hasNextPage, isFetchingAll, fetchNextPage]);
+  const onEndReached = useCallback(() => {
+    if (!isFetchNextPageError) {
+      loadMore();
+    }
+  }, [isFetchNextPageError, loadMore]);
+
+  let footerState: LoadMoreState | null = null;
+  if (showAll && meals !== undefined && meals.length > 0) {
+    if (isFetchingNextPage) {
+      footerState = 'loading';
+    } else if (isFetchNextPageError) {
+      footerState = isOffline ? 'offline' : 'error';
+    } else {
+      footerState = hasNextPage ? 'more' : 'end';
+    }
+  }
 
   const [isPullRefreshing, setIsPullRefreshing] = useState(false);
   const refreshMeals = mealsQuery.refetch;
@@ -153,6 +205,7 @@ export function HomeScreen({
       <FlatList
         // FlatList can't change numColumns on the fly; a new key remounts it.
         key={`grid-${columns}`}
+        testID="meal-list"
         numColumns={columns}
         // Gap between cards in a row (only allowed when there are 2+ columns).
         columnWrapperStyle={columns > 1 ? { gap: spacing.md } : undefined}
@@ -178,6 +231,14 @@ export function HomeScreen({
             />
           </View>
         )}
+        ListFooterComponent={
+          footerState ? (
+            <LoadMoreFooter state={footerState} onLoadMore={loadMore} />
+          ) : undefined
+        }
+        // "All": fetch the next 3 categories when half a screen from the end.
+        onEndReached={showAll ? onEndReached : undefined}
+        onEndReachedThreshold={0.5}
         ListEmptyComponent={
           <EmptyState
             icon="search"

@@ -7,7 +7,9 @@ import {
   type Freshness,
 } from '../offline/cachedBaseQuery';
 import {
+  categoryBatch,
   mergeCategoryLists,
+  nextCategoryBatch,
   toCategory,
   toMeal,
   toMealSearchResult,
@@ -40,6 +42,32 @@ import type {
  * fetched – "Updated 14:05", or "saved copy" when it came from the disk cache.
  */
 export type MealList = Freshness & { meals: MealListItem[] };
+
+/**
+ * Freshness of data made from several responses: a "saved copy" if any part
+ * came from the disk cache, and dated by its oldest part.
+ */
+export function combineFreshness(parts: Freshness[]): Freshness {
+  return {
+    fromCache: parts.some(part => part.fromCache),
+    updatedAt:
+      parts.length > 0
+        ? Math.min(...parts.map(part => part.updatedAt))
+        : Date.now(),
+  };
+}
+
+/**
+ * The "All" batches loaded so far as one list (for the FlatList). Ids are
+ * de-duplicated across batches, as FlatList keys must be unique.
+ */
+export function combineMealPages(pages: MealList[]): MealList {
+  const seen = new Set<string>();
+  const meals = pages
+    .flatMap(page => page.meals)
+    .filter(meal => !seen.has(meal.id) && Boolean(seen.add(meal.id)));
+  return { meals, ...combineFreshness(pages) };
+}
 
 export const mealsApi = createApi({
   reducerPath: 'mealsApi',
@@ -75,43 +103,54 @@ export const mealsApi = createApi({
     }),
 
     /**
-     * "All": every category's meals combined (TheMealDB has no all-recipes
-     * endpoint). Fetches the category names, then every category's list in
-     * parallel. Each request goes through the offline cache, so after one
-     * online visit this works offline too – and if a few lists can't be
-     * loaded, the others are still shown.
+     * "All", loaded in batches as the user scrolls (TheMealDB has no
+     * all-recipes endpoint and no paging). The argument is the category
+     * names, already loaded for the category row; each "page" is the next
+     * CATEGORIES_PER_PAGE of them, fetched in parallel and mixed together.
+     *
+     * So opening Home fetches 3 category lists instead of 14. This is
+     * batching by category, not server paging: each list still arrives whole.
+     *
+     * Each request goes through the offline cache (same keys as a single
+     * category), so batches seen before also load offline. If some lists in
+     * a batch fail, the rest are shown; only a batch with nothing loaded is an
+     * error. RTK Query keeps the loaded batches and refetches all of them on
+     * pull-to-refresh / reconnect.
      */
-    getAllMeals: builder.query<MealList, void>({
-      async queryFn(_arg, _api, _extraOptions, baseQuery) {
-        const categoriesResult = await baseQuery('/categories.php');
-        if (categoriesResult.error) {
-          return { error: categoriesResult.error };
-        }
-        const names = (
-          (categoriesResult.data as ApiCategoriesResponse).categories ?? []
-        ).map(category => category.strCategory);
-
+    getAllMealsPages: builder.infiniteQuery<MealList, string[], number>({
+      infiniteQueryOptions: {
+        initialPageParam: 0,
+        getNextPageParam: (_lastPage, _allPages, lastPage, _pages, names) =>
+          nextCategoryBatch(names, lastPage),
+      },
+      async queryFn(
+        { queryArg: names, pageParam },
+        _api,
+        _extraOptions,
+        baseQuery,
+      ) {
+        const batch = categoryBatch(names, pageParam);
         const results = await Promise.all(
-          names.map(category =>
+          batch.map(category =>
             baseQuery({ url: '/filter.php', params: { c: category } }),
           ),
         );
 
         const lists: { category: string; meals: MealSummary[] }[] = [];
-        const freshness: Freshness[] = [freshnessOf(categoriesResult.meta)];
+        const freshness: Freshness[] = [];
         for (const [index, result] of results.entries()) {
           if (result.error) {
             continue;
           }
           const response = result.data as ApiMealsResponse<ApiMealSummary>;
           lists.push({
-            category: names[index],
+            category: batch[index],
             meals: (response.meals ?? []).map(toMealSummary),
           });
           freshness.push(freshnessOf(result.meta));
         }
 
-        // Nothing at all could be loaded → show the error (with retry).
+        // Nothing in this batch could be loaded → error (with retry).
         const firstError = results.find(result => result.error)?.error;
         if (lists.length === 0 && firstError) {
           return { error: firstError };
@@ -120,10 +159,7 @@ export const mealsApi = createApi({
         return {
           data: {
             meals: mergeCategoryLists(lists),
-            // Labelled as a saved copy if any part came from the disk cache,
-            // and dated by its oldest part.
-            fromCache: freshness.some(part => part.fromCache),
-            updatedAt: Math.min(...freshness.map(part => part.updatedAt)),
+            ...combineFreshness(freshness),
           },
         };
       },
@@ -160,6 +196,6 @@ export const {
   useGetCategoriesQuery,
   useGetMealsByCategoryQuery,
   useGetMealByIdQuery,
-  useGetAllMealsQuery,
+  useGetAllMealsPagesInfiniteQuery,
   useSearchMealsQuery,
 } = mealsApi;

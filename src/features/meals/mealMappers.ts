@@ -63,6 +63,31 @@ export const ALL_CATEGORY: Category = {
 export const isAllCategory = (name: string | null | undefined) =>
   name === ALL_CATEGORY.name;
 
+/** "All" loads this many categories per batch (one batch = one "page"). */
+export const CATEGORIES_PER_PAGE = 3;
+
+/**
+ * The category names in batch `page` (0-based), in TheMealDB's order:
+ * batch 0 = Beef, Chicken, Dessert; batch 1 = Lamb, Miscellaneous, Pasta; …
+ * Past the end → [].
+ */
+export function categoryBatch(
+  names: string[],
+  page: number,
+  size: number = CATEGORIES_PER_PAGE,
+): string[] {
+  return page < 0 ? [] : names.slice(page * size, (page + 1) * size);
+}
+
+/** Batch number after `page`, or undefined when every category is loaded. */
+export function nextCategoryBatch(
+  names: string[],
+  page: number,
+  size: number = CATEGORIES_PER_PAGE,
+): number | undefined {
+  return (page + 1) * size < names.length ? page + 1 : undefined;
+}
+
 /**
  * Combines per-category lists into one, taking one meal from each category in
  * turn (Beef, Chicken, Dessert, Beef, …) so the top of the list is a mix
