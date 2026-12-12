@@ -7,6 +7,7 @@ import {
   type Freshness,
 } from '../offline/cachedBaseQuery';
 import {
+  mergeCategoryLists,
   toCategory,
   toMeal,
   toMealSearchResult,
@@ -19,7 +20,7 @@ import type {
   ApiMealsResponse,
   Category,
   Meal,
-  MealSearchResult,
+  MealListItem,
   MealSummary,
 } from './types';
 
@@ -34,11 +35,11 @@ import type {
  * (refetchOnReconnect + offline/reconnectListener.ts).
  */
 
-/** A category's meals, plus when they were fetched ("Updated 14:05"). */
-export type MealList = Freshness & { meals: MealSummary[] };
-
-/** Search hits, plus freshness (offline copies are labelled "saved copy"). */
-export type MealSearchResults = Freshness & { meals: MealSearchResult[] };
+/**
+ * A list of meals (a category, "All", or search results), plus when it was
+ * fetched – "Updated 14:05", or "saved copy" when it came from the disk cache.
+ */
+export type MealList = Freshness & { meals: MealListItem[] };
 
 export const mealsApi = createApi({
   reducerPath: 'mealsApi',
@@ -63,10 +64,69 @@ export const mealsApi = createApi({
       transformResponse: (
         response: ApiMealsResponse<ApiMealSummary>,
         meta,
+        category,
       ): MealList => ({
-        meals: (response.meals ?? []).map(toMealSummary),
+        meals: (response.meals ?? []).map(meal => ({
+          ...toMealSummary(meal),
+          category,
+        })),
         ...freshnessOf(meta),
       }),
+    }),
+
+    /**
+     * "All": every category's meals combined (TheMealDB has no all-recipes
+     * endpoint). Fetches the category names, then every category's list in
+     * parallel. Each request goes through the offline cache, so after one
+     * online visit this works offline too – and if a few lists can't be
+     * loaded, the others are still shown.
+     */
+    getAllMeals: builder.query<MealList, void>({
+      async queryFn(_arg, _api, _extraOptions, baseQuery) {
+        const categoriesResult = await baseQuery('/categories.php');
+        if (categoriesResult.error) {
+          return { error: categoriesResult.error };
+        }
+        const names = (
+          (categoriesResult.data as ApiCategoriesResponse).categories ?? []
+        ).map(category => category.strCategory);
+
+        const results = await Promise.all(
+          names.map(category =>
+            baseQuery({ url: '/filter.php', params: { c: category } }),
+          ),
+        );
+
+        const lists: { category: string; meals: MealSummary[] }[] = [];
+        const freshness: Freshness[] = [freshnessOf(categoriesResult.meta)];
+        for (const [index, result] of results.entries()) {
+          if (result.error) {
+            continue;
+          }
+          const response = result.data as ApiMealsResponse<ApiMealSummary>;
+          lists.push({
+            category: names[index],
+            meals: (response.meals ?? []).map(toMealSummary),
+          });
+          freshness.push(freshnessOf(result.meta));
+        }
+
+        // Nothing at all could be loaded → show the error (with retry).
+        const firstError = results.find(result => result.error)?.error;
+        if (lists.length === 0 && firstError) {
+          return { error: firstError };
+        }
+
+        return {
+          data: {
+            meals: mergeCategoryLists(lists),
+            // Labelled as a saved copy if any part came from the disk cache,
+            // and dated by its oldest part.
+            fromCache: freshness.some(part => part.fromCache),
+            updatedAt: Math.min(...freshness.map(part => part.updatedAt)),
+          },
+        };
+      },
     }),
 
     /**
@@ -74,12 +134,12 @@ export const mealsApi = createApi({
      * normaliseSearchTerm – so equal searches share one cache entry).
      * No match → [] (the API returns `{ meals: null }`).
      */
-    searchMeals: builder.query<MealSearchResults, string>({
+    searchMeals: builder.query<MealList, string>({
       query: term => ({ url: '/search.php', params: { s: term } }),
       transformResponse: (
         response: ApiMealsResponse<ApiMeal>,
         meta,
-      ): MealSearchResults => ({
+      ): MealList => ({
         meals: (response.meals ?? []).map(toMealSearchResult),
         ...freshnessOf(meta),
       }),
@@ -100,5 +160,6 @@ export const {
   useGetCategoriesQuery,
   useGetMealsByCategoryQuery,
   useGetMealByIdQuery,
+  useGetAllMealsQuery,
   useSearchMealsQuery,
 } = mealsApi;

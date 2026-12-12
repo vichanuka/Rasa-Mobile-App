@@ -17,7 +17,12 @@ import { UpdatedLabel } from '../../offline/UpdatedLabel';
 import { CategoryCircles } from '../components/CategoryCircles';
 import { HomeHeader } from '../components/HomeHeader';
 import { MealCard } from '../components/MealCard';
-import { useGetCategoriesQuery, useGetMealsByCategoryQuery } from '../mealsApi';
+import { ALL_CATEGORY, isAllCategory } from '../mealMappers';
+import {
+  useGetAllMealsQuery,
+  useGetCategoriesQuery,
+  useGetMealsByCategoryQuery,
+} from '../mealsApi';
 import type { MealSummary } from '../types';
 
 /**
@@ -44,16 +49,21 @@ export function HomeScreen({
   const categoriesQuery = useGetCategoriesQuery();
 
   // The selected category lives in the route params, so both the row here
-  // and the "See all" screen can set it. Until one is picked, show the first.
-  const selectedCategory =
-    route.params?.category ?? categoriesQuery.data?.[0]?.name ?? null;
+  // and the "See all" screen can set it. Until one is picked: "All".
+  const selectedCategory = route.params?.category ?? ALL_CATEGORY.name;
+  const showAll = isAllCategory(selectedCategory);
   const selectCategory = useCallback(
     (category: string) => navigation.setParams({ category }),
     [navigation],
   );
 
-  // skipToken: don't request meals until we know which category to show.
-  const mealsQuery = useGetMealsByCategoryQuery(selectedCategory ?? skipToken);
+  // Exactly one of these runs: every category combined ("All"), or one
+  // category. skipToken = don't request.
+  const allMealsQuery = useGetAllMealsQuery(showAll ? undefined : skipToken);
+  const categoryMealsQuery = useGetMealsByCategoryQuery(
+    showAll ? skipToken : selectedCategory,
+  );
+  const mealsQuery = showAll ? allMealsQuery : categoryMealsQuery;
   // `currentData` is only ever the SELECTED category's meals. (`data` would
   // keep showing the previous category while the new one loads.)
   const mealList = mealsQuery.currentData;
@@ -105,7 +115,7 @@ export function HomeScreen({
     );
   }
 
-  if (categoriesQuery.data.length === 0 || !selectedCategory) {
+  if (categoriesQuery.data.length === 0) {
     return page(
       <EmptyState
         icon="book-open"
@@ -121,7 +131,15 @@ export function HomeScreen({
 
   const renderMeals = () => {
     if (meals === undefined && mealsQuery.isFetching) {
-      return <LoadingState message={`Loading ${selectedCategory} recipes…`} />;
+      return (
+        <LoadingState
+          message={
+            showAll
+              ? 'Loading recipes from every category…'
+              : `Loading ${selectedCategory} recipes…`
+          }
+        />
+      );
     }
 
     if (meals === undefined && mealsQuery.isError) {
@@ -154,7 +172,8 @@ export function HomeScreen({
           <View style={{ width: itemWidth }}>
             <MealCard
               meal={item}
-              category={selectedCategory}
+              // Each meal carries its own category (needed for "All").
+              category={item.category}
               onPress={openMeal}
             />
           </View>
@@ -162,7 +181,9 @@ export function HomeScreen({
         ListEmptyComponent={
           <EmptyState
             icon="search"
-            title={`No ${selectedCategory} recipes yet`}
+            title={
+              showAll ? 'No recipes yet' : `No ${selectedCategory} recipes yet`
+            }
             message="Try another category above."
           />
         }
@@ -188,7 +209,8 @@ export function HomeScreen({
   return page(
     <>
       <CategoryCircles
-        categories={categoriesQuery.data}
+        // "All" first, then TheMealDB's categories.
+        categories={[ALL_CATEGORY, ...categoriesQuery.data]}
         selected={selectedCategory}
         onSelect={selectCategory}
         onSeeAll={() =>

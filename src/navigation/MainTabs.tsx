@@ -56,6 +56,8 @@ export function MainTabs() {
       tabBarActiveTintColor: palette.primary,
       tabBarInactiveTintColor: palette.muted,
       tabBarIcon: renderTabIcon(route.name),
+      // Hide the tab bar while typing, so it never sits on top of the keyboard.
+      tabBarHideOnKeyboard: true,
     }),
     [palette],
   );

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Image, View } from 'react-native';
 
-import { Icon } from '../../../shared/components';
+import { Icon, type IconName } from '../../../shared/components';
 import { useThemeColors } from '../../../shared/theme/useThemeColors';
 import { useIsOffline } from '../../offline/networkStatus';
 import { shouldShowPlaceholder, type ImageFailure } from './imageFallback';
@@ -11,6 +11,8 @@ type CategoryImageProps = {
   /** Circle diameter in dp. */
   size: number;
   selected?: boolean;
+  /** Show this icon instead of a picture (e.g. "All", which has no image). */
+  icon?: IconName;
 };
 
 /**
@@ -23,6 +25,7 @@ export function CategoryImage({
   uri,
   size,
   selected = false,
+  icon,
 }: CategoryImageProps) {
   const palette = useThemeColors();
   const isOffline = useIsOffline();
@@ -43,7 +46,9 @@ export function CategoryImage({
       }`}
       style={{ width: size, height: size }}
     >
-      {showPlaceholder ? (
+      {icon ? (
+        <Icon name={icon} size={size * 0.4} color={palette.primary} />
+      ) : showPlaceholder ? (
         <Icon name="image" size={size * 0.35} color={palette.muted} />
       ) : (
         <Image

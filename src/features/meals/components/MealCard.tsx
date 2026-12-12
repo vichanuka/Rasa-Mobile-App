@@ -12,6 +12,11 @@ type MealCardProps = {
   /** Shown under the name; the list endpoint doesn't return it, so Home passes it in. */
   category?: string;
   onPress: (meal: MealSummary) => void;
+  /**
+   * 'banner' (default): wide 2.5 : 1 photo, for full-width cards.
+   * 'tile': 4 : 3 photo, for narrow cards (2 per row on phones).
+   */
+  variant?: 'banner' | 'tile';
 };
 
 /**
@@ -23,6 +28,7 @@ export const MealCard = memo(function MealCardView({
   meal,
   category,
   onPress,
+  variant = 'banner',
 }: MealCardProps) {
   const palette = useThemeColors();
   return (
@@ -36,7 +42,13 @@ export const MealCard = memo(function MealCardView({
       <MealImage
         uri={meal.thumbnail}
         size="medium"
-        className="aspect-[4/3] w-full"
+        // Banner: 2.5 : 1, never taller than 172 dp (big screens).
+        // Tile: 4 : 3, so a half-width card's photo isn't a thin strip.
+        className={
+          variant === 'tile'
+            ? 'aspect-[4/3] w-full'
+            : 'aspect-[5/2] max-h-[172px] w-full'
+        }
       />
 
       <View className="flex-row items-center gap-sm p-md">

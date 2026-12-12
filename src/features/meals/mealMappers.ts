@@ -5,7 +5,7 @@ import type {
   Category,
   Ingredient,
   Meal,
-  MealSearchResult,
+  MealListItem,
   MealSummary,
 } from './types';
 
@@ -44,10 +44,47 @@ export const toMealSummary = (meal: ApiMealSummary): MealSummary => ({
 });
 
 /** search.php returns full meals; the cards only need the summary + category. */
-export const toMealSearchResult = (meal: ApiMeal): MealSearchResult => ({
+export const toMealSearchResult = (meal: ApiMeal): MealListItem => ({
   ...toMealSummary(meal),
   category: meal.strCategory ? clean(meal.strCategory) : undefined,
 });
+
+/**
+ * The "All" category shown first in the category row. TheMealDB has no such
+ * category: its recipes are every real category's lists combined.
+ */
+export const ALL_CATEGORY: Category = {
+  id: 'all',
+  name: 'All',
+  thumbnail: '',
+  description: 'Recipes from every category',
+};
+
+export const isAllCategory = (name: string | null | undefined) =>
+  name === ALL_CATEGORY.name;
+
+/**
+ * Combines per-category lists into one, taking one meal from each category in
+ * turn (Beef, Chicken, Dessert, Beef, …) so the top of the list is a mix
+ * rather than a wall of one category. A meal listed twice is kept once.
+ */
+export function mergeCategoryLists(
+  lists: { category: string; meals: MealSummary[] }[],
+): MealListItem[] {
+  const merged: MealListItem[] = [];
+  const seen = new Set<string>();
+  const longest = Math.max(0, ...lists.map(list => list.meals.length));
+  for (let i = 0; i < longest; i++) {
+    for (const { category, meals } of lists) {
+      const meal = meals[i];
+      if (meal && !seen.has(meal.id)) {
+        seen.add(meal.id);
+        merged.push({ ...meal, category });
+      }
+    }
+  }
+  return merged;
+}
 
 /**
  * Search terms are trimmed, lower-cased and have inner spaces collapsed, so

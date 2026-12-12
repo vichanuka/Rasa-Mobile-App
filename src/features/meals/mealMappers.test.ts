@@ -1,4 +1,5 @@
 import {
+  mergeCategoryLists,
   normaliseSearchTerm,
   thumbnailUrl,
   toIngredients,
@@ -169,5 +170,32 @@ describe('normaliseSearchTerm', () => {
   it('makes equal searches identical (one request, one cache entry)', () => {
     expect(normaliseSearchTerm('  Chicken   Curry ')).toBe('chicken curry');
     expect(normaliseSearchTerm('PASTA')).toBe('pasta');
+  });
+});
+
+describe('mergeCategoryLists', () => {
+  const meal = (id: string) => ({ id, name: id, thumbnail: '' });
+
+  it('takes one meal from each category in turn, tagged with its category', () => {
+    const merged = mergeCategoryLists([
+      { category: 'Beef', meals: [meal('b1'), meal('b2'), meal('b3')] },
+      { category: 'Chicken', meals: [meal('c1')] },
+    ]);
+
+    expect(merged.map(m => `${m.id}:${m.category}`)).toEqual([
+      'b1:Beef',
+      'c1:Chicken',
+      'b2:Beef',
+      'b3:Beef',
+    ]);
+  });
+
+  it('keeps a meal listed in two categories only once', () => {
+    const merged = mergeCategoryLists([
+      { category: 'Side', meals: [meal('x')] },
+      { category: 'Vegan', meals: [meal('x'), meal('v')] },
+    ]);
+
+    expect(merged.map(m => m.id)).toEqual(['x', 'v']);
   });
 });

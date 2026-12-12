@@ -1,6 +1,14 @@
 import { skipToken } from '@reduxjs/toolkit/query';
 import { useCallback, useState } from 'react';
-import { FlatList, Pressable, Text, View } from 'react-native';
+
+import {
+  FlatList,
+  KeyboardAvoidingView,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { HomeStackScreenProps } from '../../../navigation/types';
@@ -13,6 +21,7 @@ import {
   SearchBar,
 } from '../../../shared/components';
 import { useDebouncedValue } from '../../../shared/hooks/useDebouncedValue';
+import { useHeaderOffset } from '../../../shared/hooks/useHeaderOffset';
 import { useGridLayout } from '../../../shared/layout/grid';
 import { spacing } from '../../../shared/theme/tokens';
 import { useThemeColors } from '../../../shared/theme/useThemeColors';
@@ -48,6 +57,7 @@ export const POPULAR_SEARCHES = [
  */
 export function SearchScreen({ navigation }: HomeStackScreenProps<'Search'>) {
   const insets = useSafeAreaInsets();
+  const headerHeight = useHeaderOffset();
   const palette = useThemeColors();
   const { columns, itemWidth } = useGridLayout(
     spacing.lg,
@@ -78,7 +88,17 @@ export function SearchScreen({ navigation }: HomeStackScreenProps<'Search'>) {
   const renderBody = () => {
     if (!canSearch) {
       return (
-        <View className="gap-lg pt-lg" style={sidePadding}>
+        // Scrollable so a tap/drag outside the box closes the keyboard, while
+        // taps on the suggestions still work.
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          contentContainerClassName="gap-lg pt-lg"
+          contentContainerStyle={[
+            sidePadding,
+            { paddingBottom: insets.bottom + spacing.lg },
+          ]}
+        >
           <View className="gap-xs">
             <Text
               accessibilityRole="header"
@@ -112,7 +132,7 @@ export function SearchScreen({ navigation }: HomeStackScreenProps<'Search'>) {
               ))}
             </View>
           </View>
-        </View>
+        </ScrollView>
       );
     }
 
@@ -180,7 +200,13 @@ export function SearchScreen({ navigation }: HomeStackScreenProps<'Search'>) {
   };
 
   return (
-    <View className="flex-1 bg-background dark:bg-background-dark">
+    // Results scroll above the keyboard instead of hiding behind it
+    // (edge-to-edge Android doesn't resize the window; this screen has a header).
+    <KeyboardAvoidingView
+      behavior="padding"
+      keyboardVerticalOffset={headerHeight}
+      className="flex-1 bg-background dark:bg-background-dark"
+    >
       <View className="pb-sm pt-md" style={sidePadding}>
         <SearchBar
           value={searchText}
@@ -191,6 +217,6 @@ export function SearchScreen({ navigation }: HomeStackScreenProps<'Search'>) {
         />
       </View>
       {renderBody()}
-    </View>
+    </KeyboardAvoidingView>
   );
 }

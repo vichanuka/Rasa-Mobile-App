@@ -24,13 +24,17 @@ export type GridLayout = {
   itemWidth: number;
 };
 
-/** Pure maths, unit-tested: how many columns fit and how wide each item is. */
+/**
+ * Pure maths, unit-tested: how many columns fit and how wide each item is.
+ * `minColumns` raises the phone default (e.g. 2 for compact tiles).
+ */
 export function getGridLayout(
   width: number,
   horizontalPadding: number,
   gap: number,
+  minColumns: 1 | 2 | 3 = 1,
 ): GridLayout {
-  const columns = getColumnCount(width);
+  const columns = Math.max(minColumns, getColumnCount(width)) as 1 | 2 | 3;
   const usable = width - horizontalPadding * 2 - gap * (columns - 1);
   return { columns, itemWidth: Math.floor(usable / columns) };
 }
@@ -43,7 +47,8 @@ export function useGridLayout(
   horizontalPadding: number,
   gap: number,
   sideInsets = 0,
+  minColumns: 1 | 2 | 3 = 1,
 ) {
   const { width } = useWindowDimensions();
-  return getGridLayout(width - sideInsets, horizontalPadding, gap);
+  return getGridLayout(width - sideInsets, horizontalPadding, gap, minColumns);
 }

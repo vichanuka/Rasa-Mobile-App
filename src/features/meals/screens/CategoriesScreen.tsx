@@ -3,13 +3,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { HomeStackScreenProps } from '../../../navigation/types';
 import { describeLoadError } from '../../../shared/api/errorMessages';
-import {
-  EmptyState,
-  ErrorState,
-  LoadingState,
-} from '../../../shared/components';
+import { ErrorState, LoadingState } from '../../../shared/components';
 import { spacing } from '../../../shared/theme/tokens';
 import { CategoryImage } from '../components/CategoryImage';
+import { ALL_CATEGORY, isAllCategory } from '../mealMappers';
 import { useGetCategoriesQuery } from '../mealsApi';
 
 const CIRCLE_SIZE = 80;
@@ -56,7 +53,8 @@ export function CategoriesScreen({
       // FlatList can't change numColumns on the fly; a new key remounts it.
       key={`categories-${columns}`}
       numColumns={columns}
-      data={categoriesQuery.data}
+      // "All" first, then TheMealDB's categories.
+      data={[ALL_CATEGORY, ...categoriesQuery.data]}
       keyExtractor={category => category.id}
       className="flex-1 bg-background dark:bg-background-dark"
       contentContainerClassName="flex-grow gap-lg pt-lg"
@@ -65,13 +63,6 @@ export function CategoriesScreen({
         paddingRight: insets.right + spacing.lg,
         paddingBottom: insets.bottom + spacing.xl,
       }}
-      ListEmptyComponent={
-        <EmptyState
-          icon="grid"
-          title="No categories"
-          message="TheMealDB didn’t return any categories."
-        />
-      }
       renderItem={({ item }) => {
         const isSelected = item.name === selected;
         return (
@@ -89,6 +80,7 @@ export function CategoriesScreen({
               uri={item.thumbnail}
               size={CIRCLE_SIZE}
               selected={isSelected}
+              icon={isAllCategory(item.name) ? 'grid' : undefined}
             />
             <Text
               numberOfLines={1}

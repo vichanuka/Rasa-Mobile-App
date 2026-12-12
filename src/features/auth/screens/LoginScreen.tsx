@@ -75,12 +75,13 @@ export function LoginScreen({
   return (
     <KeyboardAvoidingView
       // Edge-to-edge Android doesn't resize the window for the keyboard,
-      // so add padding on both platforms.
+      // so add padding on both platforms. No header here → no offset.
       behavior="padding"
       className="flex-1 bg-background dark:bg-background-dark"
     >
       <ScrollView
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         contentContainerClassName="flex-grow justify-center gap-xl p-xl"
         // Safe-area insets are only known at runtime, so they stay as a style.
         contentContainerStyle={{

@@ -32,3 +32,17 @@ describe('getGridLayout', () => {
     expect(itemWidth * columns + 12 * 2 + 32).toBeLessThanOrEqual(1000);
   });
 });
+
+describe('getGridLayout with minColumns', () => {
+  it('uses at least the minimum on phones', () => {
+    // 360 wide, 16 padding each side, 12 gap → (360 - 32 - 12) / 2
+    expect(getGridLayout(360, 16, 12, 2)).toEqual({
+      columns: 2,
+      itemWidth: 158,
+    });
+  });
+
+  it('still uses more columns on wide screens', () => {
+    expect(getGridLayout(1000, 16, 12, 2).columns).toBe(3);
+  });
+});

@@ -49,8 +49,8 @@ export type Category = {
   description: string;
 };
 
-/** A search hit: card data plus its category ("Chicken", …) when known. */
-export type MealSearchResult = MealSummary & { category?: string };
+/** A meal in a list (category, search, "All"): card data + its category. */
+export type MealListItem = MealSummary & { category?: string };
 
 export type MealSummary = {
   id: string;

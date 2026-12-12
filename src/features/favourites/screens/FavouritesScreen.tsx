@@ -21,10 +21,12 @@ export function FavouritesScreen({
 }: FavouritesStackScreenProps<'FavouritesList'>) {
   const favourites = useAppSelector(selectFavourites);
   const insets = useSafeAreaInsets();
+  // At least 2 per row (compact tiles); 3 on tablets.
   const { columns, itemWidth } = useGridLayout(
     spacing.lg,
     spacing.md,
     insets.left + insets.right,
+    2,
   );
 
   const openMeal = useCallback(
@@ -69,6 +71,7 @@ export function FavouritesScreen({
             meal={item}
             category={item.category ?? undefined}
             onPress={openMeal}
+            variant="tile"
           />
         </View>
       )}

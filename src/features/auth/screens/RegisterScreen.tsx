@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+
 import { useForm } from 'react-hook-form';
 import {
   Alert,
@@ -12,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { AuthStackScreenProps } from '../../../navigation/types';
 import { Button, FormErrorBanner } from '../../../shared/components';
+import { useHeaderOffset } from '../../../shared/hooks/useHeaderOffset';
 import { spacing } from '../../../shared/theme/tokens';
 import { useRegisterMutation } from '../authApi';
 import { getRegisterErrorMessage } from '../authErrors';
@@ -35,6 +37,7 @@ export function RegisterScreen({
   navigation,
 }: AuthStackScreenProps<'Register'>) {
   const insets = useSafeAreaInsets();
+  const headerHeight = useHeaderOffset();
   const [register] = useRegisterMutation();
 
   const {
@@ -86,11 +89,16 @@ export function RegisterScreen({
 
   return (
     <KeyboardAvoidingView
+      // Edge-to-edge Android doesn't resize the window for the keyboard,
+      // so add padding on both platforms. This screen sits under a header,
+      // which the view must know about to work out how much is covered.
       behavior="padding"
+      keyboardVerticalOffset={headerHeight}
       className="flex-1 bg-background dark:bg-background-dark"
     >
       <ScrollView
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         // Starts right under the header; scrolls only when it must (keyboard,
         // error messages, small phones).
         contentContainerClassName="px-xl pt-lg"

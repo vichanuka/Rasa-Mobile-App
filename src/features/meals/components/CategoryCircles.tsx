@@ -2,6 +2,7 @@ import { useEffect, useRef, type ComponentRef } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { spacing } from '../../../shared/theme/tokens';
+import { isAllCategory } from '../mealMappers';
 import type { Category } from '../types';
 import { CategoryImage } from './CategoryImage';
 
@@ -83,6 +84,7 @@ export function CategoryCircles({
                 uri={category.thumbnail}
                 size={CIRCLE_SIZE}
                 selected={isSelected}
+                icon={isAllCategory(category.name) ? 'grid' : undefined}
               />
               <Text
                 numberOfLines={1}
