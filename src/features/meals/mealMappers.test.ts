@@ -1,4 +1,4 @@
-import { toIngredients, toMeal } from './mealMappers';
+import { thumbnailUrl, toIngredients, toMeal } from './mealMappers';
 import type { ApiMeal } from './types';
 
 /** A recipe as TheMealDB sends it (trimmed down from lookup.php?i=52772). */
@@ -91,5 +91,21 @@ describe('toMeal', () => {
       'Meat',
       'Casserole',
     ]);
+  });
+});
+
+describe('thumbnailUrl', () => {
+  const url = 'https://www.themealdb.com/images/media/meals/abc.jpg';
+
+  it('appends the requested size', () => {
+    expect(thumbnailUrl(url, 'medium')).toBe(`${url}/medium`);
+  });
+
+  it('replaces a size that is already there', () => {
+    expect(thumbnailUrl(`${url}/small`, 'large')).toBe(`${url}/large`);
+  });
+
+  it('leaves an empty URL alone', () => {
+    expect(thumbnailUrl('', 'medium')).toBe('');
   });
 });

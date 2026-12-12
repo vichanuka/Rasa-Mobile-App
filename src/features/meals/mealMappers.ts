@@ -56,3 +56,12 @@ export const toMeal = (meal: ApiMeal): Meal => ({
   sourceUrl: orNull(meal.strSource),
   ingredients: toIngredients(meal),
 });
+
+export type ThumbnailSize = 'small' | 'medium' | 'large';
+
+/**
+ * TheMealDB serves resized images when a size is appended to the URL
+ * (…/photo.jpg/medium). Cards use "medium": ~3× smaller than the original.
+ */
+export const thumbnailUrl = (url: string, size: ThumbnailSize) =>
+  url ? `${url.replace(/\/(small|medium|large)$/, '')}/${size}` : url;
