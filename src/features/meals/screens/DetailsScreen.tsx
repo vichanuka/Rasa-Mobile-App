@@ -1,13 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
-import {
-  Alert,
-  Image,
-  Linking,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from 'react-native';
+import { Alert, Image, Linking, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { HomeStackScreenProps } from '../../../navigation/types';
@@ -21,6 +13,7 @@ import {
   type IconName,
 } from '../../../shared/components';
 import { colors, spacing } from '../../../shared/theme/tokens';
+import { FavouriteButton } from '../../favourites/components/FavouriteButton';
 import { thumbnailUrl, toInstructionSteps } from '../mealMappers';
 import { useGetMealByIdQuery } from '../mealsApi';
 import type { Meal } from '../types';
@@ -103,15 +96,11 @@ function MealDetails({ meal }: { meal: Meal }) {
           >
             {meal.name}
           </Text>
-          {/* Wired to favourites in Step 5.2 */}
-          <Pressable
-            onPress={() => undefined}
-            accessibilityRole="button"
-            accessibilityLabel="Add to favourites"
-            className="min-h-touch min-w-touch items-center justify-center rounded-full border border-border bg-surface dark:border-border-dark dark:bg-surface-dark"
-          >
-            <Icon name="heart" size={24} color={colors.muted.DEFAULT} />
-          </Pressable>
+          <FavouriteButton
+            meal={meal}
+            category={meal.category}
+            variant="large"
+          />
         </View>
 
         {/* Category / cuisine / tags */}

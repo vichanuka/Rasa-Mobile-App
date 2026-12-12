@@ -3,6 +3,7 @@ import { Image, Pressable, Text, View } from 'react-native';
 
 import { Icon } from '../../../shared/components';
 import { colors } from '../../../shared/theme/tokens';
+import { FavouriteButton } from '../../favourites/components/FavouriteButton';
 import { thumbnailUrl } from '../mealMappers';
 import type { MealSummary } from '../types';
 
@@ -11,21 +12,17 @@ type MealCardProps = {
   /** Shown under the name; the list endpoint doesn't return it, so Home passes it in. */
   category?: string;
   onPress: (meal: MealSummary) => void;
-  isFavourite?: boolean;
-  onToggleFavourite?: (meal: MealSummary) => void;
 };
 
 /**
- * Recipe card: photo, name and category, plus a heart button.
- * The heart is wired to favourites in Step 5.2.
- * Memoised so scrolling a long list doesn't re-render every card.
+ * Recipe card: photo, name and category, plus a favourite (heart) button.
+ * Memoised so scrolling a long list doesn't re-render every card; only the
+ * heart of the meal that changed re-renders when favourites change.
  */
 export const MealCard = memo(function MealCardView({
   meal,
   category,
   onPress,
-  isFavourite = false,
-  onToggleFavourite,
 }: MealCardProps) {
   return (
     <Pressable
@@ -60,23 +57,8 @@ export const MealCard = memo(function MealCardView({
           ) : null}
         </View>
 
-        {/* Separate button, so tapping the heart doesn't also open the recipe */}
-        <Pressable
-          onPress={() => onToggleFavourite?.(meal)}
-          accessibilityRole="button"
-          accessibilityLabel={
-            isFavourite ? 'Remove from favourites' : 'Add to favourites'
-          }
-          accessibilityState={{ selected: isFavourite }}
-          hitSlop={4}
-          className="min-h-touch min-w-touch items-center justify-center rounded-full active:bg-border dark:active:bg-border-dark"
-        >
-          <Icon
-            name="heart"
-            size={22}
-            color={isFavourite ? colors.danger.DEFAULT : colors.muted.DEFAULT}
-          />
-        </Pressable>
+        {/* Its own button, so tapping the heart doesn't also open the recipe */}
+        <FavouriteButton meal={meal} category={category} />
       </View>
     </Pressable>
   );
