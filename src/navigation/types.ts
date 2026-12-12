@@ -24,6 +24,8 @@ export type HomeStackParamList = {
   Details: { mealId: string };
   /** "See all" categories; `selected` is highlighted. */
   Categories: { selected?: string } | undefined;
+  /** Recipe search by name. */
+  Search: undefined;
 };
 
 // Favourites tab: saved list → the same Details screen (back returns to Favourites).

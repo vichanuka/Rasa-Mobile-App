@@ -1,8 +1,10 @@
 import {
+  normaliseSearchTerm,
   thumbnailUrl,
   toIngredients,
   toInstructionSteps,
   toMeal,
+  toMealSearchResult,
 } from './mealMappers';
 import type { ApiMeal } from './types';
 
@@ -143,5 +145,29 @@ describe('toInstructionSteps', () => {
 
   it('returns no steps for empty instructions', () => {
     expect(toInstructionSteps('')).toEqual([]);
+  });
+});
+
+describe('toMealSearchResult', () => {
+  it('keeps the card fields and the category', () => {
+    expect(toMealSearchResult(apiMeal)).toEqual({
+      id: apiMeal.idMeal,
+      name: 'Teriyaki Chicken Casserole',
+      thumbnail: apiMeal.strMealThumb,
+      category: 'Chicken',
+    });
+  });
+
+  it('leaves the category out when the API has none', () => {
+    expect(
+      toMealSearchResult({ ...apiMeal, strCategory: null }).category,
+    ).toBeUndefined();
+  });
+});
+
+describe('normaliseSearchTerm', () => {
+  it('makes equal searches identical (one request, one cache entry)', () => {
+    expect(normaliseSearchTerm('  Chicken   Curry ')).toBe('chicken curry');
+    expect(normaliseSearchTerm('PASTA')).toBe('pasta');
   });
 });

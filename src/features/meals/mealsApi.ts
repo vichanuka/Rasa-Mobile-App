@@ -6,7 +6,12 @@ import {
   withOfflineCache,
   type Freshness,
 } from '../offline/cachedBaseQuery';
-import { toCategory, toMeal, toMealSummary } from './mealMappers';
+import {
+  toCategory,
+  toMeal,
+  toMealSearchResult,
+  toMealSummary,
+} from './mealMappers';
 import type {
   ApiCategoriesResponse,
   ApiMeal,
@@ -14,6 +19,7 @@ import type {
   ApiMealsResponse,
   Category,
   Meal,
+  MealSearchResult,
   MealSummary,
 } from './types';
 
@@ -30,6 +36,9 @@ import type {
 
 /** A category's meals, plus when they were fetched ("Updated 14:05"). */
 export type MealList = Freshness & { meals: MealSummary[] };
+
+/** Search hits, plus freshness (offline copies are labelled "saved copy"). */
+export type MealSearchResults = Freshness & { meals: MealSearchResult[] };
 
 export const mealsApi = createApi({
   reducerPath: 'mealsApi',
@@ -60,6 +69,22 @@ export const mealsApi = createApi({
       }),
     }),
 
+    /**
+     * Recipes whose name contains `term` (pass a normalised term – see
+     * normaliseSearchTerm – so equal searches share one cache entry).
+     * No match → [] (the API returns `{ meals: null }`).
+     */
+    searchMeals: builder.query<MealSearchResults, string>({
+      query: term => ({ url: '/search.php', params: { s: term } }),
+      transformResponse: (
+        response: ApiMealsResponse<ApiMeal>,
+        meta,
+      ): MealSearchResults => ({
+        meals: (response.meals ?? []).map(toMealSearchResult),
+        ...freshnessOf(meta),
+      }),
+    }),
+
     /** One full recipe. Unknown id → null (the API returns 200 with no meal). */
     getMealById: builder.query<Meal | null, string>({
       query: id => ({ url: '/lookup.php', params: { i: id } }),
@@ -75,4 +100,5 @@ export const {
   useGetCategoriesQuery,
   useGetMealsByCategoryQuery,
   useGetMealByIdQuery,
+  useSearchMealsQuery,
 } = mealsApi;

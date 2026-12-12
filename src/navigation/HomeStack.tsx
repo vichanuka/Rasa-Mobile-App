@@ -3,6 +3,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { CategoriesScreen } from '../features/meals/screens/CategoriesScreen';
 import { DetailsScreen } from '../features/meals/screens/DetailsScreen';
 import { HomeScreen } from '../features/meals/screens/HomeScreen';
+import { SearchScreen } from '../features/meals/screens/SearchScreen';
 import type { HomeStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
@@ -26,6 +27,11 @@ export function HomeStack() {
         name="Categories"
         component={CategoriesScreen}
         options={{ title: 'All categories' }}
+      />
+      <Stack.Screen
+        name="Search"
+        component={SearchScreen}
+        options={{ title: 'Search recipes' }}
       />
     </Stack.Navigator>
   );

@@ -4,13 +4,14 @@ import { Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAppSelector } from '../../../app/hooks';
-import { Avatar, SearchBar } from '../../../shared/components';
+import { Avatar, Icon } from '../../../shared/components';
 import { spacing, touchTarget } from '../../../shared/theme/tokens';
+import { useThemeColors } from '../../../shared/theme/useThemeColors';
 import { selectCurrentUser } from '../../auth/authSlice';
 
 type HomeHeaderProps = {
-  searchText: string;
-  onSearchTextChange: (text: string) => void;
+  /** Opens the Search screen. */
+  onSearchPress: () => void;
 };
 
 const AVATAR_SIZE = 40;
@@ -26,13 +27,11 @@ const SEARCH_OVERLAP = touchTarget / 2;
  * It runs up under the status bar, so the status bar icons are white while
  * Home is on screen.
  */
-export function HomeHeader({
-  searchText,
-  onSearchTextChange,
-}: HomeHeaderProps) {
+export function HomeHeader({ onSearchPress }: HomeHeaderProps) {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const user = useAppSelector(selectCurrentUser);
+  const palette = useThemeColors();
 
   // White status bar icons on the orange header – only while Home is focused,
   // so Details / other tabs get their normal status bar back.
@@ -113,8 +112,9 @@ export function HomeHeader({
         </View>
       </View>
 
-      {/* Search pill, half over the orange. UI only for now – nothing is
-          filtered yet. */}
+      {/* Search pill, half over the orange. Looks like a search box, but it's
+          a button: typing happens on the Search screen, which has room for
+          the results. */}
       <View
         className="pb-sm"
         style={[sidePadding, { marginTop: -SEARCH_OVERLAP }]}
@@ -123,12 +123,17 @@ export function HomeHeader({
           className="rounded-full bg-surface dark:bg-surface-dark"
           style={styles.shadow}
         >
-          <SearchBar
-            value={searchText}
-            onChangeText={onSearchTextChange}
-            placeholder="Search any recipe…"
+          <Pressable
+            onPress={onSearchPress}
+            accessibilityRole="button"
             accessibilityLabel="Search recipes"
-          />
+            className="min-h-touch flex-row items-center gap-sm rounded-full px-lg active:opacity-80"
+          >
+            <Icon name="search" size={20} color={palette.primary} />
+            <Text className="text-body text-muted dark:text-muted-dark">
+              Search any recipe…
+            </Text>
+          </Pressable>
         </View>
       </View>
     </View>

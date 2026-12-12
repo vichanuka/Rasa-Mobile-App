@@ -5,6 +5,7 @@ import type {
   Category,
   Ingredient,
   Meal,
+  MealSearchResult,
   MealSummary,
 } from './types';
 
@@ -41,6 +42,20 @@ export const toMealSummary = (meal: ApiMealSummary): MealSummary => ({
   name: clean(meal.strMeal),
   thumbnail: meal.strMealThumb,
 });
+
+/** search.php returns full meals; the cards only need the summary + category. */
+export const toMealSearchResult = (meal: ApiMeal): MealSearchResult => ({
+  ...toMealSummary(meal),
+  category: meal.strCategory ? clean(meal.strCategory) : undefined,
+});
+
+/**
+ * Search terms are trimmed, lower-cased and have inner spaces collapsed, so
+ * "Chicken", " chicken " and "CHICKEN" are ONE request – and one cached
+ * (offline) result.
+ */
+export const normaliseSearchTerm = (text: string) =>
+  text.trim().replace(/\s+/g, ' ').toLowerCase();
 
 export const toMeal = (meal: ApiMeal): Meal => ({
   ...toMealSummary(meal),

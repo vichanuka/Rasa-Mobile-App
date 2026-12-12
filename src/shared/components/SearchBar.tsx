@@ -10,6 +10,8 @@ type SearchBarProps = {
   /** Read by screen readers, e.g. "Search recipes". */
   accessibilityLabel?: string;
   onSubmitEditing?: () => void;
+  /** Open the keyboard as soon as the bar appears. */
+  autoFocus?: boolean;
 };
 
 /**
@@ -22,6 +24,7 @@ export function SearchBar({
   placeholder = 'Search…',
   accessibilityLabel = 'Search',
   onSubmitEditing,
+  autoFocus = false,
 }: SearchBarProps) {
   const palette = useThemeColors();
 
@@ -32,6 +35,7 @@ export function SearchBar({
         value={value}
         onChangeText={onChangeText}
         onSubmitEditing={onSubmitEditing}
+        autoFocus={autoFocus}
         placeholder={placeholder}
         placeholderTextColor={palette.muted}
         accessibilityLabel={accessibilityLabel}

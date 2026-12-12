@@ -59,9 +59,6 @@ export function HomeScreen({
   const mealList = mealsQuery.currentData;
   const meals = mealList?.meals;
 
-  // Search box text. UI only for now: it isn't used to filter recipes yet.
-  const [searchText, setSearchText] = useState('');
-
   const [isPullRefreshing, setIsPullRefreshing] = useState(false);
   const refreshMeals = mealsQuery.refetch;
   const refreshCategories = categoriesQuery.refetch;
@@ -83,7 +80,7 @@ export function HomeScreen({
   // Every state (loading, error, empty, list) sits under the same header.
   const page = (content: ReactNode) => (
     <View className="flex-1 bg-background dark:bg-background-dark">
-      <HomeHeader searchText={searchText} onSearchTextChange={setSearchText} />
+      <HomeHeader onSearchPress={() => navigation.navigate('Search')} />
       {content}
     </View>
   );
