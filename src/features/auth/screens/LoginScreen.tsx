@@ -15,10 +15,10 @@ import type { AuthStackScreenProps } from '../../../navigation/types';
 import {
   Button,
   FormErrorBanner,
-  Icon,
+  Logo,
   TextField,
 } from '../../../shared/components';
-import { colors, spacing } from '../../../shared/theme/tokens';
+import { spacing } from '../../../shared/theme/tokens';
 import { useLoginMutation } from '../authApi';
 import { getLoginErrorMessage } from '../authErrors';
 import { startSession } from '../authThunks';
@@ -90,12 +90,7 @@ export function LoginScreen({
       >
         {/* Brand */}
         <View className="items-center gap-sm">
-          <View className="h-20 w-20 items-center justify-center rounded-full bg-primary dark:bg-primary-dark">
-            <Icon name="book-open" size={36} color={colors.onPrimary} />
-          </View>
-          <Text className="text-display font-bold text-text dark:text-text-dark">
-            Rasa
-          </Text>
+          <Logo size={150} />
           <Text className="text-center text-body text-muted dark:text-muted-dark">
             Log in to discover and save recipes
           </Text>
@@ -111,7 +106,7 @@ export function LoginScreen({
                 ref={field.ref}
                 label="Username"
                 icon="user"
-                placeholder="e.g. emilys"
+                placeholder="e.g. chanukadilshan"
                 autoCapitalize="none"
                 autoCorrect={false}
                 autoComplete="username"

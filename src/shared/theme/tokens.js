@@ -14,14 +14,14 @@
 const colors = {
   // Brand – warm "spice" orange for a food app
   primary: {
-    DEFAULT: '#E0592A',
+    DEFAULT: '#C64F25', // 4.6:1 on white – readable as text and behind white text
     dark: '#F07A4F',
   },
   onPrimary: '#FFFFFF', // text/icons placed on top of primary
 
   // Surfaces
   background: {
-    DEFAULT: '#FFF9F5',
+    DEFAULT: '#FFFFFF',
     dark: '#141110',
   },
   surface: {
@@ -29,7 +29,7 @@ const colors = {
     dark: '#221D1B',
   },
   border: {
-    DEFAULT: '#EDE3DC',
+    DEFAULT: '#E8E2DE', // soft warm grey that sits cleanly on white
     dark: '#3A322E',
   },
 
@@ -49,11 +49,11 @@ const colors = {
     dark: '#F06A6A',
   },
   success: {
-    DEFAULT: '#2E8B57',
+    DEFAULT: '#2C8453',
     dark: '#5CC08A',
   },
   warning: {
-    DEFAULT: '#B7791F',
+    DEFAULT: '#9F691B',
     dark: '#E0A84A',
   },
 };

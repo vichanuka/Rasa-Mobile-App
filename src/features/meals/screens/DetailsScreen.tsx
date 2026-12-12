@@ -202,7 +202,7 @@ async function openLink(url: string | null) {
 function InfoPill({ icon, label }: { icon: IconName; label: string }) {
   const palette = useThemeColors();
   return (
-    <View className="flex-row items-center gap-xs rounded-full bg-surface px-md py-xs dark:bg-surface-dark">
+    <View className="flex-row items-center gap-xs rounded-full bg-primary/10 px-md py-xs dark:bg-surface-dark">
       <Icon name={icon} size={14} color={palette.primary} />
       <Text className="text-label text-text dark:text-text-dark">{label}</Text>
     </View>

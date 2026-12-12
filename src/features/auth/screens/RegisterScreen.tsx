@@ -119,7 +119,7 @@ export function RegisterScreen({
               control={control}
               name="lastName"
               label="Last name"
-              placeholder="Perera"
+              placeholder="Dilshan"
               autoCapitalize="words"
               autoComplete="family-name"
               textContentType="familyName"
