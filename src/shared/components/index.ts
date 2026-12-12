@@ -1,3 +1,4 @@
+export { Avatar } from './Avatar';
 export { Button } from './Button';
 export { EmptyState } from './EmptyState';
 export { ErrorState } from './ErrorState';
