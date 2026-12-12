@@ -6,8 +6,9 @@ import {
   toInstructionSteps,
   toMeal,
   toMealSearchResult,
+  toShareMessage,
 } from './mealMappers';
-import type { ApiMeal } from './types';
+import type { ApiMeal, Meal } from './types';
 
 /** A recipe as TheMealDB sends it (trimmed down from lookup.php?i=52772). */
 const apiMeal: ApiMeal = {
@@ -197,5 +198,60 @@ describe('mergeCategoryLists', () => {
     ]);
 
     expect(merged.map(m => m.id)).toEqual(['x', 'v']);
+  });
+});
+
+describe('toShareMessage', () => {
+  const meal: Meal = {
+    id: '52772',
+    name: 'Teriyaki Chicken Casserole',
+    thumbnail: 'https://example.com/a.jpg',
+    category: 'Chicken',
+    area: 'Japanese',
+    instructions: '',
+    tags: [],
+    youtubeUrl: 'https://www.youtube.com/watch?v=4aZr5hZXP_s',
+    sourceUrl: null,
+    ingredients: [
+      { name: 'soy sauce', measure: '3/4 cup' },
+      { name: 'Salt', measure: '' },
+    ],
+  };
+
+  it('includes the name, cuisine, ingredients and links', () => {
+    expect(toShareMessage(meal)).toBe(
+      [
+        'Teriyaki Chicken Casserole',
+        'Chicken · Japanese',
+        '',
+        'Ingredients:',
+        '• 3/4 cup soy sauce',
+        '• Salt',
+        '',
+        'Full recipe: https://www.themealdb.com/meal/52772',
+        'Video: https://www.youtube.com/watch?v=4aZr5hZXP_s',
+        '',
+        'Shared from Rasa',
+      ].join('\n'),
+    );
+  });
+
+  it('leaves out the parts a recipe does not have', () => {
+    const message = toShareMessage({
+      ...meal,
+      category: null,
+      area: null,
+      youtubeUrl: null,
+      ingredients: [],
+    });
+    expect(message).toBe(
+      [
+        'Teriyaki Chicken Casserole',
+        '',
+        'Full recipe: https://www.themealdb.com/meal/52772',
+        '',
+        'Shared from Rasa',
+      ].join('\n'),
+    );
   });
 });

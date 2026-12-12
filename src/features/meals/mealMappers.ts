@@ -136,3 +136,30 @@ export function toInstructionSteps(instructions: string): string[] {
     .map(line => line.replace(LEADING_NUMBER, '').trim())
     .filter(Boolean);
 }
+
+/** Public TheMealDB web page for a recipe (opens in any browser). */
+export const mealPageUrl = (id: string) =>
+  `https://www.themealdb.com/meal/${id}`;
+
+/**
+ * Plain-text message for the system share sheet: name, category/cuisine,
+ * ingredient list and a link to the full recipe. Plain text works in every
+ * target app (WhatsApp, SMS, email, notes…).
+ */
+export function toShareMessage(meal: Meal): string {
+  const about = [meal.category, meal.area].filter(Boolean).join(' · ');
+  const ingredients = meal.ingredients.map(({ name, measure }) =>
+    measure ? `• ${measure} ${name}` : `• ${name}`,
+  );
+
+  return [
+    meal.name,
+    about,
+    ingredients.length > 0 ? `\nIngredients:\n${ingredients.join('\n')}` : '',
+    `\nFull recipe: ${mealPageUrl(meal.id)}`,
+    meal.youtubeUrl ? `Video: ${meal.youtubeUrl}` : '',
+    '\nShared from Rasa',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}

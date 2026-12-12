@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useCallback, useEffect, type ReactNode } from 'react';
 import { Alert, Linking, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -16,6 +16,7 @@ import { spacing } from '../../../shared/theme/tokens';
 import { useThemeColors } from '../../../shared/theme/useThemeColors';
 import { FavouriteButton } from '../../favourites/components/FavouriteButton';
 import { MealImage } from '../components/MealImage';
+import { ShareRecipeButton } from '../components/ShareRecipeButton';
 import { toInstructionSteps } from '../mealMappers';
 import { useGetMealByIdQuery } from '../mealsApi';
 import type { Meal } from '../types';
@@ -34,12 +35,20 @@ export function DetailsScreen({ navigation, route }: DetailsScreenProps) {
     refetch,
   } = useGetMealByIdQuery(mealId);
 
+  // Top-right share button, shown once the recipe is known (not while
+  // loading / on error / when not found).
+  const renderShareButton = useCallback(
+    () => (meal ? <ShareRecipeButton meal={meal} /> : null),
+    [meal],
+  );
+
   // Header shows the recipe name once it is known.
   useEffect(() => {
-    if (meal) {
-      navigation.setOptions({ title: meal.name });
-    }
-  }, [meal, navigation]);
+    navigation.setOptions({
+      ...(meal ? { title: meal.name } : null),
+      headerRight: renderShareButton,
+    });
+  }, [meal, navigation, renderShareButton]);
 
   if (isLoading) {
     return <LoadingState message="Loading recipe…" />;
