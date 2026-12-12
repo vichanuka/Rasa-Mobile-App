@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { HomeStackScreenProps } from '../../../navigation/types';
 import { describeLoadError } from '../../../shared/api/errorMessages';
+import { useGridLayout } from '../../../shared/layout/grid';
 import {
   EmptyState,
   ErrorState,
@@ -23,10 +24,16 @@ import type { MealSummary } from '../types';
  *  - loading  → spinner with a message
  *  - error    → what went wrong + "Try again"
  *  - empty    → a clear "nothing here" message
- * Pull down on the list to refresh. (Step 4.4 adds the responsive grid.)
+ * Pull down on the list to refresh. Cards form a responsive grid.
  */
 export function HomeScreen({ navigation }: HomeStackScreenProps<'HomeList'>) {
   const insets = useSafeAreaInsets();
+  // 1 column on phones, 2 on wide phones/small tablets, 3 on tablets.
+  const { columns, itemWidth } = useGridLayout(
+    spacing.lg,
+    spacing.md,
+    insets.left + insets.right,
+  );
   const categoriesQuery = useGetCategoriesQuery();
 
   // Until the user picks one, show the first category from the API.
@@ -106,14 +113,22 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'HomeList'>) {
 
     return (
       <FlatList
+        // FlatList can't change numColumns on the fly; a new key remounts it.
+        key={`grid-${columns}`}
+        numColumns={columns}
+        // Gap between cards in a row (only allowed when there are 2+ columns).
+        columnWrapperStyle={columns > 1 ? { gap: spacing.md } : undefined}
         data={meals ?? []}
         keyExtractor={meal => meal.id}
         renderItem={({ item }) => (
-          <MealCard
-            meal={item}
-            category={selectedCategory}
-            onPress={openMeal}
-          />
+          // Fixed width, so a half-empty last row keeps the same card size.
+          <View style={{ width: itemWidth }}>
+            <MealCard
+              meal={item}
+              category={selectedCategory}
+              onPress={openMeal}
+            />
+          </View>
         )}
         ListEmptyComponent={
           <EmptyState
@@ -131,8 +146,12 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'HomeList'>) {
           />
         }
         // flex-grow lets the empty state centre itself in the free space.
-        contentContainerClassName="flex-grow gap-md px-lg pt-sm"
-        contentContainerStyle={{ paddingBottom: insets.bottom + spacing.lg }}
+        contentContainerClassName="flex-grow gap-md pt-sm"
+        contentContainerStyle={{
+          paddingLeft: spacing.lg + insets.left,
+          paddingRight: spacing.lg + insets.right,
+          paddingBottom: insets.bottom + spacing.lg,
+        }}
       />
     );
   };
