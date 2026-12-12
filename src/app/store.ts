@@ -5,6 +5,7 @@ import authReducer from '../features/auth/authSlice';
 import favouritesReducer from '../features/favourites/favouritesSlice';
 import { mealsApi } from '../features/meals/mealsApi';
 import settingsReducer from '../features/settings/settingsSlice';
+import { createAppListenerMiddleware } from './listeners';
 
 /**
  * Every feature's reducer is registered here.
@@ -27,9 +28,12 @@ export function setupStore(preloadedState?: Partial<RootState>) {
   return configureStore({
     reducer: rootReducer,
     preloadedState,
-    // RTK Query's middleware handles request lifecycles and caching.
+    // The listener middleware goes first (RTK recommendation); RTK Query's
+    // middleware handles request lifecycles and caching.
     middleware: getDefaultMiddleware =>
-      getDefaultMiddleware().concat(authApi.middleware, mealsApi.middleware),
+      getDefaultMiddleware()
+        .prepend(createAppListenerMiddleware().middleware)
+        .concat(authApi.middleware, mealsApi.middleware),
   });
 }
 

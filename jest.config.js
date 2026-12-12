@@ -13,6 +13,10 @@ const packagesToTransform = [
   '@react-native-vector-icons',
   // Navigation
   '@react-navigation',
+  // Storage
+  'react-native-mmkv',
+  'react-native-nitro-modules',
+  'nitro-core',
   // State management
   'react-redux',
   '@reduxjs/toolkit',

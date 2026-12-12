@@ -25,3 +25,13 @@ jest.mock('react-native-keychain', () => {
     __reset: () => entries.clear(),
   };
 });
+
+// react-native-mmkv switches to its own in-memory mock under Jest, but importing
+// it loads Nitro Modules, which looks for a native module at import time.
+// A stub is enough – the mock MMKV never calls into Nitro.
+jest.mock('react-native-nitro-modules', () => ({
+  NitroModules: {
+    createHybridObject: jest.fn(),
+    hasHybridObject: jest.fn(() => false),
+  },
+}));
