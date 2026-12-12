@@ -65,3 +65,22 @@ export type ThumbnailSize = 'small' | 'medium' | 'large';
  */
 export const thumbnailUrl = (url: string, size: ThumbnailSize) =>
   url ? `${url.replace(/\/(small|medium|large)$/, '')}/${size}` : url;
+
+/** A line that is only a step label, e.g. "STEP 1", "Step 2:", "3" or "4." */
+const STEP_LABEL_ONLY = /^(step\s*)?\d+\s*[.:)]?$/i;
+/** Numbering at the start of a line, e.g. "1. ", "2) ", "Step 3: " */
+const LEADING_NUMBER = /^(step\s*)?\d+\s*[.:)-]\s+/i;
+
+/**
+ * Splits TheMealDB's instruction text into steps. Recipes mix formats –
+ * "STEP 1" on its own line, "1." prefixes, plain paragraphs – so labels and
+ * numbering are removed and the screen numbers the steps itself.
+ */
+export function toInstructionSteps(instructions: string): string[] {
+  return instructions
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(line => line.length > 0 && !STEP_LABEL_ONLY.test(line))
+    .map(line => line.replace(LEADING_NUMBER, '').trim())
+    .filter(Boolean);
+}

@@ -1,4 +1,9 @@
-import { thumbnailUrl, toIngredients, toMeal } from './mealMappers';
+import {
+  thumbnailUrl,
+  toIngredients,
+  toInstructionSteps,
+  toMeal,
+} from './mealMappers';
 import type { ApiMeal } from './types';
 
 /** A recipe as TheMealDB sends it (trimmed down from lookup.php?i=52772). */
@@ -107,5 +112,36 @@ describe('thumbnailUrl', () => {
 
   it('leaves an empty URL alone', () => {
     expect(thumbnailUrl('', 'medium')).toBe('');
+  });
+});
+
+describe('toInstructionSteps', () => {
+  it('splits lines into steps and drops blank lines', () => {
+    expect(toInstructionSteps('Boil water.\r\n\r\nAdd pasta.\r\n')).toEqual([
+      'Boil water.',
+      'Add pasta.',
+    ]);
+  });
+
+  it('removes "STEP n" label lines', () => {
+    expect(
+      toInstructionSteps('STEP 1\r\nPat out rice.\r\n\r\nstep 2:\r\nRoll it.'),
+    ).toEqual(['Pat out rice.', 'Roll it.']);
+  });
+
+  it('strips numbering at the start of a line', () => {
+    expect(
+      toInstructionSteps('1. Chop onions\n2) Fry them\n3 - Serve'),
+    ).toEqual(['Chop onions', 'Fry them', 'Serve']);
+  });
+
+  it('keeps numbers that are part of the sentence', () => {
+    expect(toInstructionSteps('Bake for 20 minutes at 180C.')).toEqual([
+      'Bake for 20 minutes at 180C.',
+    ]);
+  });
+
+  it('returns no steps for empty instructions', () => {
+    expect(toInstructionSteps('')).toEqual([]);
   });
 });
