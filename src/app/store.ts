@@ -2,14 +2,16 @@ import { combineReducers, configureStore } from '@reduxjs/toolkit';
 
 import { authApi } from '../features/auth/authApi';
 import authReducer from '../features/auth/authSlice';
+import favouritesReducer from '../features/favourites/favouritesSlice';
 import { mealsApi } from '../features/meals/mealsApi';
 import settingsReducer from '../features/settings/settingsSlice';
 
 /**
- * Every feature's reducer is registered here. Later steps add favourites.
+ * Every feature's reducer is registered here.
  */
 const rootReducer = combineReducers({
   auth: authReducer,
+  favourites: favouritesReducer,
   settings: settingsReducer,
   [authApi.reducerPath]: authApi.reducer,
   [mealsApi.reducerPath]: mealsApi.reducer,
