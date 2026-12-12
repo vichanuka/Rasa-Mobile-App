@@ -41,8 +41,28 @@ export const mmkvResponseCache: ResponseCache = {
 export type CachedMeta = FetchBaseQueryMeta & {
   /** True when the data came from the disk cache instead of the network. */
   fromCache?: boolean;
+  /** When the data was fetched from the server (ms since epoch). */
   savedAt?: number;
 };
+
+/** How fresh a piece of data is – shown as "Updated hh:mm". */
+export type Freshness = {
+  /** When this data was fetched from the server (ms since epoch). */
+  updatedAt: number;
+  /** True when it is an offline copy from the disk cache. */
+  fromCache: boolean;
+};
+
+/** Reads the freshness info out of a response's meta (in transformResponse). */
+export function freshnessOf(
+  meta: CachedMeta | undefined,
+  now: () => number = Date.now,
+): Freshness {
+  return {
+    updatedAt: meta?.savedAt ?? now(),
+    fromCache: meta?.fromCache ?? false,
+  };
+}
 
 type InnerBaseQuery = BaseQueryFn<
   string | FetchArgs,
@@ -97,12 +117,16 @@ export function withOfflineCache(
     const key = cacheKeyFor(namespace, args);
 
     if (result.error === undefined) {
+      const savedAt = now();
       try {
-        cache.write(key, { data: result.data, savedAt: now() });
+        cache.write(key, { data: result.data, savedAt });
       } catch {
         // A full/broken cache must never break a successful request.
       }
-      return result;
+      return {
+        ...result,
+        meta: { ...result.meta, fromCache: false, savedAt },
+      } as { data: unknown; meta: CachedMeta };
     }
 
     if (isNetworkFailure(result.error)) {

@@ -1,7 +1,11 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
 import { config } from '../../config/env';
-import { withOfflineCache } from '../offline/cachedBaseQuery';
+import {
+  freshnessOf,
+  withOfflineCache,
+  type Freshness,
+} from '../offline/cachedBaseQuery';
 import { toCategory, toMeal, toMealSummary } from './mealMappers';
 import type {
   ApiCategoriesResponse,
@@ -19,8 +23,14 @@ import type {
  * so going back to a category already loaded is instant.
  *
  * Offline-first: every response is also saved to disk, and served from there
- * when the device is offline (see offline/cachedBaseQuery.ts).
+ * when the device is offline (see offline/cachedBaseQuery.ts). When the device
+ * comes back online, every query on screen is fetched again
+ * (refetchOnReconnect + offline/reconnectListener.ts).
  */
+
+/** A category's meals, plus when they were fetched ("Updated 14:05"). */
+export type MealList = Freshness & { meals: MealSummary[] };
+
 export const mealsApi = createApi({
   reducerPath: 'mealsApi',
   // Network first; falls back to the last saved response when offline.
@@ -28,6 +38,8 @@ export const mealsApi = createApi({
     fetchBaseQuery({ baseUrl: config.mealDbUrl, timeout: 15_000 }),
     'mealsApi',
   ),
+  // Offline-first: refetch what's on screen as soon as we're back online.
+  refetchOnReconnect: true,
   endpoints: builder => ({
     getCategories: builder.query<Category[], void>({
       query: () => '/categories.php',
@@ -36,10 +48,16 @@ export const mealsApi = createApi({
     }),
 
     /** Meals in one category, e.g. "Seafood". Unknown category → []. */
-    getMealsByCategory: builder.query<MealSummary[], string>({
+    getMealsByCategory: builder.query<MealList, string>({
       query: category => ({ url: '/filter.php', params: { c: category } }),
-      transformResponse: (response: ApiMealsResponse<ApiMealSummary>) =>
-        (response.meals ?? []).map(toMealSummary),
+      // `meta` says whether this came from the network or the offline cache.
+      transformResponse: (
+        response: ApiMealsResponse<ApiMealSummary>,
+        meta,
+      ): MealList => ({
+        meals: (response.meals ?? []).map(toMealSummary),
+        ...freshnessOf(meta),
+      }),
     }),
 
     /** One full recipe. Unknown id → null (the API returns 200 with no meal). */

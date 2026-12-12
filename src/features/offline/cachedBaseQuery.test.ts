@@ -2,6 +2,7 @@ import type { BaseQueryApi, FetchBaseQueryError } from '@reduxjs/toolkit/query';
 
 import {
   cacheKeyFor,
+  freshnessOf,
   withOfflineCache,
   type CachedResponse,
   type ResponseCache,
@@ -45,6 +46,7 @@ describe('withOfflineCache', () => {
     const result = await query(seafood, api, {});
 
     expect(result.data).toEqual(seafoodMeals);
+    expect(result.meta).toMatchObject({ fromCache: false, savedAt: 1000 });
     expect(cache.read(cacheKeyFor('meals', seafood))).toEqual({
       data: seafoodMeals,
       savedAt: 1000,
@@ -155,5 +157,21 @@ describe('cacheKeyFor', () => {
     expect(cacheKeyFor('m', '/categories.php')).toBe(
       'apiCache:m:/categories.php',
     );
+  });
+});
+
+describe('freshnessOf', () => {
+  it('reports a saved offline copy with its original time', () => {
+    expect(freshnessOf({ fromCache: true, savedAt: 1000 } as never)).toEqual({
+      updatedAt: 1000,
+      fromCache: true,
+    });
+  });
+
+  it('treats missing meta as fresh from the network, right now', () => {
+    expect(freshnessOf(undefined, () => 5000)).toEqual({
+      updatedAt: 5000,
+      fromCache: false,
+    });
   });
 });

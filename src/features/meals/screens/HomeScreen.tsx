@@ -12,6 +12,7 @@ import {
   LoadingState,
 } from '../../../shared/components';
 import { colors, spacing } from '../../../shared/theme/tokens';
+import { UpdatedLabel } from '../../offline/UpdatedLabel';
 import { CategoryChips } from '../components/CategoryChips';
 import { MealCard } from '../components/MealCard';
 import { useGetCategoriesQuery, useGetMealsByCategoryQuery } from '../mealsApi';
@@ -45,7 +46,8 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'HomeList'>) {
   const mealsQuery = useGetMealsByCategoryQuery(selectedCategory ?? skipToken);
   // `currentData` is only ever the SELECTED category's meals. (`data` would
   // keep showing the previous category while the new one loads.)
-  const meals = mealsQuery.currentData;
+  const mealList = mealsQuery.currentData;
+  const meals = mealList?.meals;
 
   const [isPullRefreshing, setIsPullRefreshing] = useState(false);
   const refreshMeals = mealsQuery.refetch;
@@ -120,6 +122,15 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'HomeList'>) {
         columnWrapperStyle={columns > 1 ? { gap: spacing.md } : undefined}
         data={meals ?? []}
         keyExtractor={meal => meal.id}
+        // "Updated 14:05" – or "· saved copy" when shown from the offline cache.
+        ListHeaderComponent={
+          mealList && mealList.meals.length > 0 ? (
+            <UpdatedLabel
+              updatedAt={mealList.updatedAt}
+              fromCache={mealList.fromCache}
+            />
+          ) : undefined
+        }
         renderItem={({ item }) => (
           // Fixed width, so a half-empty last row keeps the same card size.
           <View style={{ width: itemWidth }}>
