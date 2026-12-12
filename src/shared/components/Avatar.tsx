@@ -1,5 +1,8 @@
 import { useState } from 'react';
-import { Image, Text, View } from 'react-native';
+import { Image, View } from 'react-native';
+
+import { useThemeColors } from '../theme/useThemeColors';
+import { Icon } from './Icon';
 
 type AvatarProps = {
   name: string;
@@ -7,47 +10,38 @@ type AvatarProps = {
   size?: number;
 };
 
-const initialsOf = (name: string) =>
-  name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map(part => part[0]?.toUpperCase() ?? '')
-    .join('');
-
 /**
- * Round profile picture. Falls back to the person's initials when there is
- * no image or it fails to load (e.g. offline).
+ * Round profile picture.
+ *
+ * Fallback: a generic user silhouette on a soft grey circle. It sits behind
+ * the photo, so it shows while the photo is loading, and stays when there is
+ * no photo or it can't load (e.g. offline).
  */
 export function Avatar({ name, imageUrl, size = 40 }: AvatarProps) {
+  const palette = useThemeColors();
   const [failed, setFailed] = useState(false);
-  const dimensions = { width: size, height: size, borderRadius: size / 2 };
-
-  if (imageUrl && !failed) {
-    return (
-      <Image
-        source={{ uri: imageUrl }}
-        onError={() => setFailed(true)}
-        accessibilityIgnoresInvertColors
-        accessibilityLabel={`${name}'s profile picture`}
-        className="bg-border dark:bg-border-dark"
-        style={dimensions}
-      />
-    );
-  }
+  const showPhoto = Boolean(imageUrl) && !failed;
 
   return (
     <View
+      accessible
+      accessibilityRole="image"
       accessibilityLabel={`${name}'s profile picture`}
-      className="items-center justify-center bg-primary dark:bg-primary-dark"
-      style={dimensions}
+      className="items-center justify-center overflow-hidden bg-border dark:bg-border-dark"
+      style={{ width: size, height: size, borderRadius: size / 2 }}
     >
-      <Text
-        className="font-bold text-onPrimary"
-        style={{ fontSize: size * 0.4 }}
-      >
-        {initialsOf(name)}
-      </Text>
+      <Icon name="user" size={size * 0.55} color={palette.muted} />
+
+      {showPhoto ? (
+        <Image
+          source={{ uri: imageUrl }}
+          testID="avatar-photo"
+          onError={() => setFailed(true)}
+          accessibilityIgnoresInvertColors
+          resizeMode="cover"
+          className="absolute inset-0"
+        />
+      ) : null}
     </View>
   );
 }

@@ -40,6 +40,12 @@ jest.mock('react-native-nitro-modules', () => ({
 jest.mock('@react-native-community/netinfo', () =>
   require('@react-native-community/netinfo/jest/netinfo-mock.js'),
 );
+// The mock's useNetInfo() returns nothing by default; components that read the
+// connection state (offline banner, image fallbacks) expect "online".
+require('@react-native-community/netinfo').useNetInfo.mockReturnValue({
+  isConnected: true,
+  isInternetReachable: true,
+});
 
 // SafeAreaProvider renders nothing until the device reports its insets, which
 // never happens in Jest. The library's own mock gives fixed insets instead.

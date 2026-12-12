@@ -1,3 +1,17 @@
+# Rasa – recipe discovery app
+
+## Test account
+
+Rasa signs in with the [DummyJSON](https://dummyjson.com/docs/auth) demo API, which only accepts its own built-in users (login is by **username**, not email):
+
+| Username | Password |
+| -------- | -------- |
+| `emilys` | `emilyspass` |
+
+> The **Create account** screen works (it calls DummyJSON's `/users/add`), but DummyJSON does not store new users, so a newly created account cannot log in. Use the test account above.
+
+---
+
 This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
 
 # Getting Started

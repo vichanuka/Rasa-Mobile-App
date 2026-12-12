@@ -1,5 +1,5 @@
 import { skipToken } from '@reduxjs/toolkit/query';
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { FlatList, RefreshControl, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -14,7 +14,8 @@ import {
 import { spacing } from '../../../shared/theme/tokens';
 import { useThemeColors } from '../../../shared/theme/useThemeColors';
 import { UpdatedLabel } from '../../offline/UpdatedLabel';
-import { CategoryChips } from '../components/CategoryChips';
+import { CategoryCircles } from '../components/CategoryCircles';
+import { HomeHeader } from '../components/HomeHeader';
 import { MealCard } from '../components/MealCard';
 import { useGetCategoriesQuery, useGetMealsByCategoryQuery } from '../mealsApi';
 import type { MealSummary } from '../types';
@@ -28,7 +29,10 @@ import type { MealSummary } from '../types';
  *  - empty    → a clear "nothing here" message
  * Pull down on the list to refresh. Cards form a responsive grid.
  */
-export function HomeScreen({ navigation }: HomeStackScreenProps<'HomeList'>) {
+export function HomeScreen({
+  navigation,
+  route,
+}: HomeStackScreenProps<'HomeList'>) {
   const palette = useThemeColors();
   const insets = useSafeAreaInsets();
   // 1 column on phones, 2 on wide phones/small tablets, 3 on tablets.
@@ -39,10 +43,14 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'HomeList'>) {
   );
   const categoriesQuery = useGetCategoriesQuery();
 
-  // Until the user picks one, show the first category from the API.
-  const [pickedCategory, setPickedCategory] = useState<string | null>(null);
+  // The selected category lives in the route params, so both the row here
+  // and the "See all" screen can set it. Until one is picked, show the first.
   const selectedCategory =
-    pickedCategory ?? categoriesQuery.data?.[0]?.name ?? null;
+    route.params?.category ?? categoriesQuery.data?.[0]?.name ?? null;
+  const selectCategory = useCallback(
+    (category: string) => navigation.setParams({ category }),
+    [navigation],
+  );
 
   // skipToken: don't request meals until we know which category to show.
   const mealsQuery = useGetMealsByCategoryQuery(selectedCategory ?? skipToken);
@@ -50,6 +58,9 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'HomeList'>) {
   // keep showing the previous category while the new one loads.)
   const mealList = mealsQuery.currentData;
   const meals = mealList?.meals;
+
+  // Search box text. UI only for now: it isn't used to filter recipes yet.
+  const [searchText, setSearchText] = useState('');
 
   const [isPullRefreshing, setIsPullRefreshing] = useState(false);
   const refreshMeals = mealsQuery.refetch;
@@ -69,10 +80,18 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'HomeList'>) {
     [navigation],
   );
 
+  // Every state (loading, error, empty, list) sits under the same header.
+  const page = (content: ReactNode) => (
+    <View className="flex-1 bg-background dark:bg-background-dark">
+      <HomeHeader searchText={searchText} onSearchTextChange={setSearchText} />
+      {content}
+    </View>
+  );
+
   /* ----------------------------- Categories ----------------------------- */
 
   if (categoriesQuery.isLoading) {
-    return <LoadingState message="Loading categories…" />;
+    return page(<LoadingState message="Loading categories…" />);
   }
 
   if (!categoriesQuery.data) {
@@ -80,24 +99,24 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'HomeList'>) {
       categoriesQuery.error,
       'recipe categories',
     );
-    return (
+    return page(
       <ErrorState
         title={title}
         message={message}
         onRetry={categoriesQuery.refetch}
-      />
+      />,
     );
   }
 
   if (categoriesQuery.data.length === 0 || !selectedCategory) {
-    return (
+    return page(
       <EmptyState
         icon="book-open"
         title="No recipes available"
         message="TheMealDB didn’t return any categories. Pull down or try again later."
         actionLabel="Try again"
         onAction={categoriesQuery.refetch}
-      />
+      />,
     );
   }
 
@@ -169,14 +188,17 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'HomeList'>) {
     );
   };
 
-  return (
-    <View className="flex-1 bg-background dark:bg-background-dark">
-      <CategoryChips
+  return page(
+    <>
+      <CategoryCircles
         categories={categoriesQuery.data}
         selected={selectedCategory}
-        onSelect={setPickedCategory}
+        onSelect={selectCategory}
+        onSeeAll={() =>
+          navigation.navigate('Categories', { selected: selectedCategory })
+        }
       />
       {renderMeals()}
-    </View>
+    </>,
   );
 }

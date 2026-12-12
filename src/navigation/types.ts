@@ -19,8 +19,11 @@ export type AuthStackParamList = {
 
 // Home tab: list → details. Details gets only the meal id, never the whole object.
 export type HomeStackParamList = {
-  HomeList: undefined;
+  /** `category`: the selected category (set by the row or "See all"). */
+  HomeList: { category?: string } | undefined;
   Details: { mealId: string };
+  /** "See all" categories; `selected` is highlighted. */
+  Categories: { selected?: string } | undefined;
 };
 
 // Favourites tab: saved list → the same Details screen (back returns to Favourites).

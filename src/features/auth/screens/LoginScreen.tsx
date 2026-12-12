@@ -90,14 +90,20 @@ export function LoginScreen({
       >
         {/* Brand */}
         <View className="items-center gap-sm">
+          <Text
+            accessibilityRole="header"
+            className="text-center text-heading font-bold text-text dark:text-text-dark"
+          >
+            Let’s cook again!
+          </Text>
           <Logo size={150} />
           <Text className="text-center text-body text-muted dark:text-muted-dark">
             Log in to discover and save recipes
           </Text>
         </View>
 
-        {/* Form */}
-        <View className="gap-lg">
+        {/* Form – capped width so it doesn't stretch across a tablet */}
+        <View className="w-full max-w-[480px] gap-lg self-center">
           <Controller
             control={control}
             name="username"
@@ -156,10 +162,6 @@ export function LoginScreen({
             loading={isSubmitting}
             onPress={submit}
           />
-
-          <Text className="text-center text-caption text-muted dark:text-muted-dark">
-            Test account: emilys / emilyspass
-          </Text>
         </View>
 
         {/* Switch to Register */}
