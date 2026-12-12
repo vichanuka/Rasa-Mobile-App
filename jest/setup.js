@@ -40,3 +40,10 @@ jest.mock('react-native-nitro-modules', () => ({
 jest.mock('@react-native-community/netinfo', () =>
   require('@react-native-community/netinfo/jest/netinfo-mock.js'),
 );
+
+// SafeAreaProvider renders nothing until the device reports its insets, which
+// never happens in Jest. The library's own mock gives fixed insets instead.
+jest.mock(
+  'react-native-safe-area-context',
+  () => require('react-native-safe-area-context/jest/mock').default,
+);

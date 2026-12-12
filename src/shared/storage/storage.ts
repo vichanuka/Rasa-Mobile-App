@@ -25,7 +25,3 @@ export function readJson<T>(key: string, fallback: T): T {
 export function writeJson(key: string, value: unknown): void {
   storage.set(key, JSON.stringify(value));
 }
-
-export function removeKey(key: string): void {
-  storage.remove(key);
-}

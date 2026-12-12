@@ -5,7 +5,7 @@ import type { AuthUser } from './authSlice';
 import type { LoginFormValues, RegisterFormValues } from './schemas';
 
 // How long a DummyJSON token stays valid. Long enough that a restarted app
-// can restore the session (Step 3.4) instead of asking to log in again.
+// can restore the session instead of asking to log in again.
 const TOKEN_LIFETIME_MINUTES = 60 * 24 * 7; // 7 days
 
 /** POST /auth/login response: the user's fields plus the tokens. */
@@ -27,7 +27,7 @@ export type LoginResult = {
 };
 
 /** Keep only the fields the app uses (DummyJSON returns many more). */
-export const toAuthUser = (data: AuthUser): AuthUser => ({
+const toAuthUser = (data: AuthUser): AuthUser => ({
   id: data.id,
   username: data.username,
   firstName: data.firstName,
@@ -76,7 +76,7 @@ export const authApi = createApi({
       }),
     }),
 
-    // Checks a saved token and reloads the user on app start (Step 3.4).
+    // Checks a saved token and reloads the user on app start.
     getCurrentUser: builder.query<AuthUser, string>({
       query: token => ({
         url: '/auth/me',

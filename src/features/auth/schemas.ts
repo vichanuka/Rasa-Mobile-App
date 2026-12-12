@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * Validation rules for the auth forms (used with react-hook-form from Step 3.2).
+ * Validation rules for the auth forms (used with react-hook-form).
  * Kept in their own file – free of React – so they can be unit-tested directly.
  *
  * Within a field, rules run in order and the form shows the first failing

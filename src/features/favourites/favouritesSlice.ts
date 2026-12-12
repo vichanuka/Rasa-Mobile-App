@@ -71,7 +71,7 @@ const favouritesSlice = createSlice({
       },
       prepare: withTimestamp,
     },
-    /** Replaces everything – used to load saved favourites at start-up (Step 5.4). */
+    /** Replaces everything – used to load saved favourites at start-up. */
     favouritesLoaded(state, action: PayloadAction<FavouriteMeal[]>) {
       state.items = action.payload;
     },
