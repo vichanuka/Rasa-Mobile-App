@@ -5,6 +5,7 @@ import {
   type BottomTabNavigationOptions,
 } from '@react-navigation/bottom-tabs';
 import type { RouteProp } from '@react-navigation/native';
+import { useCallback } from 'react';
 import { View } from 'react-native';
 
 import { useAppSelector } from '../app/hooks';
@@ -12,7 +13,7 @@ import { selectFavouriteCount } from '../features/favourites/favouritesSlice';
 import { OfflineBanner } from '../features/offline/OfflineBanner';
 import { ProfileScreen } from '../features/settings/screens/ProfileScreen';
 import { Icon, type IconName } from '../shared/components';
-import { colors } from '../shared/theme/tokens';
+import { useThemeColors } from '../shared/theme/useThemeColors';
 import { FavouritesStack } from './FavouritesStack';
 import { HomeStack } from './HomeStack';
 import type { MainTabParamList } from './types';
@@ -26,17 +27,10 @@ const tabIcons: Record<keyof MainTabParamList, IconName> = {
 };
 
 // Defined outside the component so the icon renderer isn't re-created on every render.
-const screenOptions = ({
-  route,
-}: {
-  route: RouteProp<MainTabParamList>;
-}): BottomTabNavigationOptions => ({
-  tabBarActiveTintColor: colors.primary.DEFAULT,
-  tabBarInactiveTintColor: colors.muted.DEFAULT,
-  tabBarIcon: ({ color, size }) => (
-    <Icon name={tabIcons[route.name]} color={color} size={size} />
-  ),
-});
+const renderTabIcon =
+  (name: keyof MainTabParamList): BottomTabNavigationOptions['tabBarIcon'] =>
+  ({ color, size }) =>
+    <Icon name={tabIcons[name]} color={color} size={size} />;
 
 // The offline banner sits just above the tab bar, so it shows on every
 // logged-in screen (including Details) without covering any header.
@@ -50,6 +44,21 @@ const renderTabBar = (props: BottomTabBarProps) => (
 /** Bottom tabs shown to a logged-in user. */
 export function MainTabs() {
   const favouriteCount = useAppSelector(selectFavouriteCount);
+  const palette = useThemeColors();
+
+  // Tab colours follow the light/dark theme.
+  const screenOptions = useCallback(
+    ({
+      route,
+    }: {
+      route: RouteProp<MainTabParamList>;
+    }): BottomTabNavigationOptions => ({
+      tabBarActiveTintColor: palette.primary,
+      tabBarInactiveTintColor: palette.muted,
+      tabBarIcon: renderTabIcon(route.name),
+    }),
+    [palette],
+  );
 
   return (
     <Tab.Navigator screenOptions={screenOptions} tabBar={renderTabBar}>
@@ -67,7 +76,7 @@ export function MainTabs() {
           headerShown: false, // FavouritesStack draws its own header
           // Small number on the tab icon; hidden when there are none.
           tabBarBadge: favouriteCount > 0 ? favouriteCount : undefined,
-          tabBarBadgeStyle: { backgroundColor: colors.primary.DEFAULT },
+          tabBarBadgeStyle: { backgroundColor: palette.primary },
         }}
       />
       <Tab.Screen

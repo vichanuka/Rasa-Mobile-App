@@ -12,7 +12,8 @@ import {
   LoadingState,
   type IconName,
 } from '../../../shared/components';
-import { colors, spacing } from '../../../shared/theme/tokens';
+import { spacing } from '../../../shared/theme/tokens';
+import { useThemeColors } from '../../../shared/theme/useThemeColors';
 import { FavouriteButton } from '../../favourites/components/FavouriteButton';
 import { MealImage } from '../components/MealImage';
 import { toInstructionSteps } from '../mealMappers';
@@ -199,9 +200,10 @@ async function openLink(url: string | null) {
 }
 
 function InfoPill({ icon, label }: { icon: IconName; label: string }) {
+  const palette = useThemeColors();
   return (
     <View className="flex-row items-center gap-xs rounded-full bg-surface px-md py-xs dark:bg-surface-dark">
-      <Icon name={icon} size={14} color={colors.primary.DEFAULT} />
+      <Icon name={icon} size={14} color={palette.primary} />
       <Text className="text-label text-text dark:text-text-dark">{label}</Text>
     </View>
   );

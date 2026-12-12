@@ -7,7 +7,7 @@ import {
   type TextInputProps,
 } from 'react-native';
 
-import { colors } from '../theme/tokens';
+import { useThemeColors } from '../theme/useThemeColors';
 import { Icon, type IconName } from './Icon';
 
 type TextFieldProps = TextInputProps & {
@@ -32,6 +32,7 @@ export function TextField({
   ref,
   ...inputProps
 }: TextFieldProps) {
+  const palette = useThemeColors();
   const [isFocused, setIsFocused] = useState(false);
   const [isHidden, setIsHidden] = useState(true);
 
@@ -50,12 +51,12 @@ export function TextField({
       <View
         className={`min-h-touch flex-row items-center gap-sm rounded-md border bg-surface px-md dark:bg-surface-dark ${borderClass}`}
       >
-        {icon && <Icon name={icon} size={20} color={colors.muted.DEFAULT} />}
+        {icon && <Icon name={icon} size={20} color={palette.muted} />}
 
         <TextInput
           ref={ref}
           accessibilityLabel={label}
-          placeholderTextColor={colors.muted.DEFAULT}
+          placeholderTextColor={palette.muted}
           secureTextEntry={secureTextEntry && isHidden}
           onFocus={event => {
             setIsFocused(true);
@@ -80,7 +81,7 @@ export function TextField({
             <Icon
               name={isHidden ? 'eye' : 'eye-off'}
               size={20}
-              color={colors.muted.DEFAULT}
+              color={palette.muted}
             />
           </Pressable>
         )}

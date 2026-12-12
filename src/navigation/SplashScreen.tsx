@@ -2,9 +2,11 @@ import { ActivityIndicator, Text, View } from 'react-native';
 
 import { Icon } from '../shared/components';
 import { colors } from '../shared/theme/tokens';
+import { useThemeColors } from '../shared/theme/useThemeColors';
 
 /** Shown on app start while the saved session is checked. */
 export function SplashScreen() {
+  const palette = useThemeColors();
   return (
     <View
       accessibilityLabel="Loading Rasa"
@@ -16,7 +18,7 @@ export function SplashScreen() {
       <Text className="text-display font-bold text-text dark:text-text-dark">
         Rasa
       </Text>
-      <ActivityIndicator color={colors.primary.DEFAULT} />
+      <ActivityIndicator color={palette.primary} />
     </View>
   );
 }

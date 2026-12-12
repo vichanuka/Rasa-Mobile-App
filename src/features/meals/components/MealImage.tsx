@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Image, Text, View } from 'react-native';
 
 import { Icon } from '../../../shared/components';
-import { colors } from '../../../shared/theme/tokens';
+import { useThemeColors } from '../../../shared/theme/useThemeColors';
 import { useIsOffline } from '../../offline/networkStatus';
 import { thumbnailUrl } from '../mealMappers';
 import { shouldShowPlaceholder, type ImageFailure } from './imageFallback';
@@ -32,6 +32,7 @@ export function MealImage({
   className = '',
   accessibilityLabel,
 }: MealImageProps) {
+  const palette = useThemeColors();
   const isOffline = useIsOffline();
   const [failedWhileOffline, setFailedWhileOffline] =
     useState<ImageFailure>(null);
@@ -56,7 +57,7 @@ export function MealImage({
         <Icon
           name={showPlaceholder ? 'camera-off' : 'image'}
           size={isLarge ? 40 : 28}
-          color={colors.muted.DEFAULT}
+          color={palette.muted}
         />
         {showPlaceholder && isLarge ? (
           <Text className="text-caption text-muted dark:text-muted-dark">

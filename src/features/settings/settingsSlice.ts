@@ -12,8 +12,8 @@ const initialState: SettingsState = {
 
 /**
  * App-level user preferences.
- * For now only the theme choice; it is applied to the UI and persisted in the
- * dark-mode step later on.
+ * For now only the theme choice: applied by ThemeController, saved to disk by
+ * settingsListeners, loaded at start-up by settingsStorage.
  */
 const settingsSlice = createSlice({
   name: 'settings',

@@ -2,7 +2,7 @@ import { Pressable } from 'react-native';
 
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { Icon } from '../../../shared/components';
-import { colors } from '../../../shared/theme/tokens';
+import { useThemeColors } from '../../../shared/theme/useThemeColors';
 import { mealsApi } from '../../meals/mealsApi';
 import type { MealSummary } from '../../meals/types';
 import { favouriteToggled, selectIsFavourite } from '../favouritesSlice';
@@ -27,6 +27,7 @@ export function FavouriteButton({
   category,
   variant = 'card',
 }: FavouriteButtonProps) {
+  const palette = useThemeColors();
   const dispatch = useAppDispatch();
   const isFavourite = useAppSelector(state =>
     selectIsFavourite(state, meal.id),
@@ -69,7 +70,7 @@ export function FavouriteButton({
       <Icon
         name="heart"
         size={variant === 'large' ? 24 : 22}
-        color={isFavourite ? colors.danger.DEFAULT : colors.muted.DEFAULT}
+        color={isFavourite ? palette.danger : palette.muted}
       />
     </Pressable>
   );

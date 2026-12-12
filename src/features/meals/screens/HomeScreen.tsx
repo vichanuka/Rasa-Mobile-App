@@ -11,7 +11,8 @@ import {
   ErrorState,
   LoadingState,
 } from '../../../shared/components';
-import { colors, spacing } from '../../../shared/theme/tokens';
+import { spacing } from '../../../shared/theme/tokens';
+import { useThemeColors } from '../../../shared/theme/useThemeColors';
 import { UpdatedLabel } from '../../offline/UpdatedLabel';
 import { CategoryChips } from '../components/CategoryChips';
 import { MealCard } from '../components/MealCard';
@@ -28,6 +29,7 @@ import type { MealSummary } from '../types';
  * Pull down on the list to refresh. Cards form a responsive grid.
  */
 export function HomeScreen({ navigation }: HomeStackScreenProps<'HomeList'>) {
+  const palette = useThemeColors();
   const insets = useSafeAreaInsets();
   // 1 column on phones, 2 on wide phones/small tablets, 3 on tablets.
   const { columns, itemWidth } = useGridLayout(
@@ -152,8 +154,8 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'HomeList'>) {
           <RefreshControl
             refreshing={isPullRefreshing}
             onRefresh={onPullToRefresh}
-            colors={[colors.primary.DEFAULT]} // Android spinner
-            tintColor={colors.primary.DEFAULT} // iOS spinner
+            colors={[palette.primary]} // Android spinner
+            tintColor={palette.primary} // iOS spinner
           />
         }
         // flex-grow lets the empty state centre itself in the free space.

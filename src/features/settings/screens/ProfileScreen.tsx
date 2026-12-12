@@ -8,9 +8,10 @@ import {
   Icon,
   type IconName,
 } from '../../../shared/components';
-import { colors } from '../../../shared/theme/tokens';
+import { useThemeColors } from '../../../shared/theme/useThemeColors';
 import { selectCurrentUser } from '../../auth/authSlice';
 import { logout } from '../../auth/authThunks';
+import { DarkModeToggle } from '../components/DarkModeToggle';
 
 function InfoRow({
   icon,
@@ -21,9 +22,10 @@ function InfoRow({
   label: string;
   value: string;
 }) {
+  const palette = useThemeColors();
   return (
     <View className="min-h-touch flex-row items-center gap-md px-lg py-md">
-      <Icon name={icon} size={20} color={colors.muted.DEFAULT} />
+      <Icon name={icon} size={20} color={palette.muted} />
       <View className="flex-1">
         <Text className="text-caption text-muted dark:text-muted-dark">
           {label}
@@ -39,7 +41,7 @@ function InfoRow({
   );
 }
 
-/** The logged-in user's details and logout. The theme toggle is added in Step 7.1. */
+/** The logged-in user's details, the dark-mode switch and logout. */
 export function ProfileScreen() {
   const dispatch = useAppDispatch();
   const user = useAppSelector(selectCurrentUser);
@@ -86,6 +88,16 @@ export function ProfileScreen() {
         <InfoRow icon="user" label="Username" value={user.username} />
         <View className="h-px bg-border dark:bg-border-dark" />
         <InfoRow icon="mail" label="Email" value={user.email} />
+      </View>
+
+      {/* Preferences */}
+      <View className="gap-sm">
+        <Text className="px-xs text-label font-semibold text-muted dark:text-muted-dark">
+          Appearance
+        </Text>
+        <View className="overflow-hidden rounded-lg border border-border bg-surface dark:border-border-dark dark:bg-surface-dark">
+          <DarkModeToggle />
+        </View>
       </View>
 
       <Button

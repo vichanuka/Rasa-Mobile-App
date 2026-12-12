@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native';
 
 import { Icon } from '../../shared/components';
-import { colors } from '../../shared/theme/tokens';
+import { useThemeColors } from '../../shared/theme/useThemeColors';
 import type { Freshness } from './cachedBaseQuery';
 import { formatUpdatedAt } from './formatUpdatedAt';
 
@@ -10,6 +10,7 @@ import { formatUpdatedAt } from './formatUpdatedAt';
  * An offline copy is marked as such, in the warning colour.
  */
 export function UpdatedLabel({ updatedAt, fromCache }: Freshness) {
+  const palette = useThemeColors();
   const text = formatUpdatedAt(updatedAt);
   return (
     <View
@@ -19,7 +20,7 @@ export function UpdatedLabel({ updatedAt, fromCache }: Freshness) {
       <Icon
         name={fromCache ? 'wifi-off' : 'clock'}
         size={12}
-        color={fromCache ? colors.warning.DEFAULT : colors.muted.DEFAULT}
+        color={fromCache ? palette.warning : palette.muted}
       />
       <Text
         className={`text-caption ${

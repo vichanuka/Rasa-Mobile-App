@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
 
-import { colors } from '../theme/tokens';
+import { useThemeColors } from '../theme/useThemeColors';
 import { Button } from './Button';
 import { Icon, type IconName } from './Icon';
 
@@ -20,9 +20,10 @@ export function EmptyState({
   actionLabel,
   onAction,
 }: EmptyStateProps) {
+  const palette = useThemeColors();
   return (
     <View className="flex-1 items-center justify-center gap-md p-xl">
-      <Icon name={icon} size={48} color={colors.muted.DEFAULT} />
+      <Icon name={icon} size={48} color={palette.muted} />
       <Text className="text-center text-title font-semibold text-text dark:text-text-dark">
         {title}
       </Text>

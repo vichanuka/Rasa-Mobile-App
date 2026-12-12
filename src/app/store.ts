@@ -5,6 +5,7 @@ import authReducer from '../features/auth/authSlice';
 import favouritesReducer from '../features/favourites/favouritesSlice';
 import { mealsApi } from '../features/meals/mealsApi';
 import settingsReducer from '../features/settings/settingsSlice';
+import { loadInitialSettings } from '../features/settings/settingsStorage';
 import { createAppListenerMiddleware } from './listeners';
 
 /**
@@ -37,7 +38,8 @@ export function setupStore(preloadedState?: Partial<RootState>) {
   });
 }
 
-export const store = setupStore();
+// The app starts with the saved theme, so the first frame is already right.
+export const store = setupStore({ settings: loadInitialSettings() });
 
 export type AppStore = ReturnType<typeof setupStore>;
 export type AppDispatch = AppStore['dispatch'];

@@ -4,6 +4,7 @@ import {
 } from '@reduxjs/toolkit';
 
 import { registerFavouritesListeners } from '../features/favourites/favouritesListeners';
+import { registerSettingsListeners } from '../features/settings/settingsListeners';
 import type { AppDispatch, RootState } from './store';
 
 export type AppStartListening = TypedStartListening<RootState, AppDispatch>;
@@ -18,6 +19,7 @@ export function createAppListenerMiddleware() {
     listenerMiddleware.startListening as AppStartListening;
 
   registerFavouritesListeners(startAppListening);
+  registerSettingsListeners(startAppListening);
 
   return listenerMiddleware;
 }

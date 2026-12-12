@@ -11,7 +11,8 @@ import { restoreSession } from '../features/auth/authThunks';
 import { AuthStack } from './AuthStack';
 import { MainTabs } from './MainTabs';
 import { SplashScreen } from './SplashScreen';
-import { lightNavigationTheme } from './theme';
+import { useColorMode } from '../shared/theme/useThemeColors';
+import { navigationThemeFor } from './theme';
 import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -29,6 +30,7 @@ export function RootNavigator() {
   const dispatch = useAppDispatch();
   const isRestoring = useAppSelector(selectIsRestoringSession);
   const isLoggedIn = useAppSelector(selectIsLoggedIn);
+  const colorMode = useColorMode();
 
   useEffect(() => {
     dispatch(restoreSession());
@@ -39,7 +41,7 @@ export function RootNavigator() {
   }
 
   return (
-    <NavigationContainer theme={lightNavigationTheme}>
+    <NavigationContainer theme={navigationThemeFor(colorMode)}>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {isLoggedIn ? (
           <Stack.Screen name="Main" component={MainTabs} />

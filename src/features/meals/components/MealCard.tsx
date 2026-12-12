@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { Icon } from '../../../shared/components';
-import { colors } from '../../../shared/theme/tokens';
+import { useThemeColors } from '../../../shared/theme/useThemeColors';
 import { FavouriteButton } from '../../favourites/components/FavouriteButton';
 import type { MealSummary } from '../types';
 import { MealImage } from './MealImage';
@@ -24,6 +24,7 @@ export const MealCard = memo(function MealCardView({
   category,
   onPress,
 }: MealCardProps) {
+  const palette = useThemeColors();
   return (
     <Pressable
       onPress={() => onPress(meal)}
@@ -48,7 +49,7 @@ export const MealCard = memo(function MealCardView({
           </Text>
           {category ? (
             <View className="flex-row items-center gap-xs">
-              <Icon name="tag" size={14} color={colors.muted.DEFAULT} />
+              <Icon name="tag" size={14} color={palette.muted} />
               <Text className="text-caption text-muted dark:text-muted-dark">
                 {category}
               </Text>

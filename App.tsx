@@ -7,12 +7,12 @@
 import './global.css';
 
 import { useEffect } from 'react';
-import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Provider } from 'react-redux';
 
 import { store } from './src/app/store';
 import { setupReconnectRefetch } from './src/features/offline/reconnectListener';
+import { ThemeController } from './src/features/settings/ThemeController';
 import { RootNavigator } from './src/navigation/RootNavigator';
 
 function App() {
@@ -22,7 +22,7 @@ function App() {
   return (
     <Provider store={store}>
       <SafeAreaProvider>
-        <StatusBar barStyle="dark-content" />
+        <ThemeController />
         <RootNavigator />
       </SafeAreaProvider>
     </Provider>

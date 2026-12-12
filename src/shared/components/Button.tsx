@@ -1,6 +1,7 @@
 import { ActivityIndicator, Pressable, Text } from 'react-native';
 
 import { colors } from '../theme/tokens';
+import { useThemeColors } from '../theme/useThemeColors';
 import { Icon, type IconName } from './Icon';
 
 type ButtonVariant = 'primary' | 'secondary';
@@ -39,9 +40,10 @@ export function Button({
   loading = false,
   accessibilityLabel,
 }: ButtonProps) {
+  const palette = useThemeColors();
   const isInactive = disabled || loading;
   const contentColor =
-    variant === 'primary' ? colors.onPrimary : colors.primary.DEFAULT;
+    variant === 'primary' ? colors.onPrimary : palette.primary;
 
   return (
     <Pressable

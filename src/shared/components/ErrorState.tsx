@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
 
-import { colors } from '../theme/tokens';
+import { useThemeColors } from '../theme/useThemeColors';
 import { Button } from './Button';
 import { Icon } from './Icon';
 
@@ -16,9 +16,10 @@ export function ErrorState({
   message = 'Please check your connection and try again.',
   onRetry,
 }: ErrorStateProps) {
+  const palette = useThemeColors();
   return (
     <View className="flex-1 items-center justify-center gap-md p-xl">
-      <Icon name="alert-circle" size={48} color={colors.danger.DEFAULT} />
+      <Icon name="alert-circle" size={48} color={palette.danger} />
       <Text className="text-center text-title font-semibold text-text dark:text-text-dark">
         {title}
       </Text>
