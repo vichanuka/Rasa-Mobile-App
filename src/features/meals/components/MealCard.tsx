@@ -1,11 +1,11 @@
 import { memo } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { Icon } from '../../../shared/components';
 import { colors } from '../../../shared/theme/tokens';
 import { FavouriteButton } from '../../favourites/components/FavouriteButton';
-import { thumbnailUrl } from '../mealMappers';
 import type { MealSummary } from '../types';
+import { MealImage } from './MealImage';
 
 type MealCardProps = {
   meal: MealSummary;
@@ -32,11 +32,10 @@ export const MealCard = memo(function MealCardView({
       accessibilityHint="Opens the recipe"
       className="overflow-hidden rounded-lg border border-border bg-surface active:opacity-90 dark:border-border-dark dark:bg-surface-dark"
     >
-      <Image
-        source={{ uri: thumbnailUrl(meal.thumbnail, 'medium') }}
-        accessibilityIgnoresInvertColors
-        resizeMode="cover"
-        className="aspect-[4/3] w-full bg-border dark:bg-border-dark"
+      <MealImage
+        uri={meal.thumbnail}
+        size="medium"
+        className="aspect-[4/3] w-full"
       />
 
       <View className="flex-row items-center gap-sm p-md">

@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
-import { Alert, Image, Linking, ScrollView, Text, View } from 'react-native';
+import { Alert, Linking, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { DetailsScreenProps } from '../../../navigation/types';
@@ -14,7 +14,8 @@ import {
 } from '../../../shared/components';
 import { colors, spacing } from '../../../shared/theme/tokens';
 import { FavouriteButton } from '../../favourites/components/FavouriteButton';
-import { thumbnailUrl, toInstructionSteps } from '../mealMappers';
+import { MealImage } from '../components/MealImage';
+import { toInstructionSteps } from '../mealMappers';
 import { useGetMealByIdQuery } from '../mealsApi';
 import type { Meal } from '../types';
 
@@ -75,12 +76,11 @@ function MealDetails({ meal }: { meal: Meal }) {
       className="flex-1 bg-background dark:bg-background-dark"
       contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xxl }}
     >
-      <Image
-        source={{ uri: thumbnailUrl(meal.thumbnail, 'large') }}
-        accessibilityIgnoresInvertColors
+      <MealImage
+        uri={meal.thumbnail}
+        size="large"
         accessibilityLabel={`Photo of ${meal.name}`}
-        resizeMode="cover"
-        className="aspect-[4/3] max-h-[420px] w-full bg-border dark:bg-border-dark"
+        className="aspect-[4/3] max-h-[420px] w-full"
       />
 
       {/* Readable line length on tablets: content is capped and centred */}
