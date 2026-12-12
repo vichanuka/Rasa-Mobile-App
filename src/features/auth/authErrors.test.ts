@@ -1,6 +1,10 @@
 import type { FetchBaseQueryError } from '@reduxjs/toolkit/query';
 
-import { AUTH_ERROR_MESSAGES, getLoginErrorMessage } from './authErrors';
+import {
+  AUTH_ERROR_MESSAGES,
+  getLoginErrorMessage,
+  getRegisterErrorMessage,
+} from './authErrors';
 
 describe('getLoginErrorMessage', () => {
   it.each<[string, FetchBaseQueryError, string]>([
@@ -43,5 +47,19 @@ describe('getLoginErrorMessage', () => {
       AUTH_ERROR_MESSAGES.unknown,
     );
     expect(getLoginErrorMessage(undefined)).toBe(AUTH_ERROR_MESSAGES.unknown);
+  });
+});
+
+describe('getRegisterErrorMessage', () => {
+  it('uses a registration-specific message when the server rejects the form', () => {
+    expect(getRegisterErrorMessage({ status: 400, data: {} })).toBe(
+      AUTH_ERROR_MESSAGES.registrationRejected,
+    );
+  });
+
+  it('shares the network messages with login', () => {
+    expect(
+      getRegisterErrorMessage({ status: 'FETCH_ERROR', error: 'offline' }),
+    ).toBe(AUTH_ERROR_MESSAGES.offline);
   });
 });

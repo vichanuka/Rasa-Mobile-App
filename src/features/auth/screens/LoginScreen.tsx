@@ -12,7 +12,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAppDispatch } from '../../../app/hooks';
 import type { AuthStackScreenProps } from '../../../navigation/types';
-import { Button, Icon, TextField } from '../../../shared/components';
+import {
+  Button,
+  FormErrorBanner,
+  Icon,
+  TextField,
+} from '../../../shared/components';
 import { colors, spacing } from '../../../shared/theme/tokens';
 import { useLoginMutation } from '../authApi';
 import { getLoginErrorMessage } from '../authErrors';
@@ -148,22 +153,7 @@ export function LoginScreen({
             )}
           />
 
-          {errors.root?.server ? (
-            <View
-              accessibilityRole="alert"
-              accessibilityLiveRegion="polite"
-              className="flex-row items-center gap-sm rounded-md border border-danger bg-danger/10 p-md dark:border-danger-dark"
-            >
-              <Icon
-                name="alert-circle"
-                size={20}
-                color={colors.danger.DEFAULT}
-              />
-              <Text className="flex-1 text-label text-danger dark:text-danger-dark">
-                {errors.root.server.message}
-              </Text>
-            </View>
-          ) : null}
+          <FormErrorBanner message={errors.root?.server?.message} />
 
           <Button
             title={isSubmitting ? 'Logging in…' : 'Log in'}

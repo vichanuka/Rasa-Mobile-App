@@ -1,7 +1,7 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
 import type { AuthUser } from './authSlice';
-import type { LoginFormValues } from './schemas';
+import type { LoginFormValues, RegisterFormValues } from './schemas';
 
 const DUMMYJSON_URL = 'https://dummyjson.com';
 
@@ -13,6 +13,12 @@ const TOKEN_LIFETIME_MINUTES = 60 * 24 * 7; // 7 days
 type LoginResponse = AuthUser & {
   accessToken: string;
   refreshToken: string;
+};
+
+/** POST /users/add response (only what the app uses). */
+export type RegisterResult = {
+  id: number;
+  username: string;
 };
 
 /** What the app keeps after logging in. */
@@ -52,7 +58,26 @@ export const authApi = createApi({
       }),
     }),
 
-    // Used in Step 3.4 to check a saved token and reload the user on app start.
+    /**
+     * Simulated sign-up (allowed by the brief). DummyJSON replies 201 with a
+     * new id but does NOT store the user, so the new account can't log in.
+     */
+    register: builder.mutation<
+      RegisterResult,
+      Omit<RegisterFormValues, 'confirmPassword'>
+    >({
+      query: newUser => ({
+        url: '/users/add',
+        method: 'POST',
+        body: newUser,
+      }),
+      transformResponse: (response: RegisterResult): RegisterResult => ({
+        id: response.id,
+        username: response.username,
+      }),
+    }),
+
+    // Checks a saved token and reloads the user on app start (Step 3.4).
     getCurrentUser: builder.query<AuthUser, string>({
       query: token => ({
         url: '/auth/me',
@@ -65,4 +90,8 @@ export const authApi = createApi({
   }),
 });
 
-export const { useLoginMutation, useLazyGetCurrentUserQuery } = authApi;
+export const {
+  useLoginMutation,
+  useRegisterMutation,
+  useLazyGetCurrentUserQuery,
+} = authApi;
