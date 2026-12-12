@@ -34,10 +34,17 @@ export type FavouritesStackParamList = {
   Details: { mealId: string };
 };
 
+// Surprise tab: random recipe → the same Details screen.
+export type SurpriseStackParamList = {
+  SurpriseHome: undefined;
+  Details: { mealId: string };
+};
+
 // Bottom tabs (shown when logged in)
 export type MainTabParamList = {
   HomeTab: NavigatorScreenParams<HomeStackParamList>;
   FavouritesTab: NavigatorScreenParams<FavouritesStackParamList>;
+  SurpriseTab: NavigatorScreenParams<SurpriseStackParamList>;
   ProfileTab: undefined;
 };
 
@@ -82,10 +89,17 @@ export type FavouritesStackScreenProps<
   MainTabScreenProps<keyof MainTabParamList>
 >;
 
-/** Details lives in both the Home and the Favourites stacks. */
+export type SurpriseStackScreenProps<T extends keyof SurpriseStackParamList> =
+  CompositeScreenProps<
+    NativeStackScreenProps<SurpriseStackParamList, T>,
+    MainTabScreenProps<keyof MainTabParamList>
+  >;
+
+/** Details lives in the Home, Favourites and Surprise stacks. */
 export type DetailsScreenProps =
   | HomeStackScreenProps<'Details'>
-  | FavouritesStackScreenProps<'Details'>;
+  | FavouritesStackScreenProps<'Details'>
+  | SurpriseStackScreenProps<'Details'>;
 
 // Gives `useNavigation()` the app's route types without passing generics each time.
 declare global {

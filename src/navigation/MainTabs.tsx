@@ -16,6 +16,7 @@ import { Icon, type IconName } from '../shared/components';
 import { useThemeColors } from '../shared/theme/useThemeColors';
 import { FavouritesStack } from './FavouritesStack';
 import { HomeStack } from './HomeStack';
+import { SurpriseStack } from './SurpriseStack';
 import type { MainTabParamList } from './types';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -23,6 +24,7 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 const tabIcons: Record<keyof MainTabParamList, IconName> = {
   HomeTab: 'home',
   FavouritesTab: 'heart',
+  SurpriseTab: 'shuffle',
   ProfileTab: 'user',
 };
 
@@ -80,6 +82,11 @@ export function MainTabs() {
           tabBarBadge: favouriteCount > 0 ? favouriteCount : undefined,
           tabBarBadgeStyle: { backgroundColor: palette.primary },
         }}
+      />
+      <Tab.Screen
+        name="SurpriseTab"
+        component={SurpriseStack}
+        options={{ title: 'Surprise', headerShown: false }}
       />
       <Tab.Screen
         name="ProfileTab"

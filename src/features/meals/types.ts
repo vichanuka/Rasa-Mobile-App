@@ -26,6 +26,8 @@ export type ApiMealSummary = {
 export type ApiMeal = ApiMealSummary & {
   strCategory: string | null;
   strArea: string | null;
+  /** Newer recipes leave strArea empty and use this instead. */
+  strCountry?: string | null;
   strInstructions: string | null;
   strTags: string | null;
   strYoutube: string | null;

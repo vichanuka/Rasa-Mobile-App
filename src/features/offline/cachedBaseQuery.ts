@@ -72,8 +72,15 @@ type InnerBaseQuery = BaseQueryFn<
   FetchBaseQueryMeta
 >;
 
+/**
+ * Per-endpoint switch (`extraOptions` in createApi):
+ * `{ offlineCache: false }` = never save or replay this endpoint's responses.
+ * For answers that are different every time, e.g. a random recipe.
+ */
+export type OfflineCacheOptions = { offlineCache?: boolean };
+
 /** Only failures that mean "couldn't reach the server" fall back to the cache. */
-const isNetworkFailure = (error: FetchBaseQueryError) =>
+export const isNetworkFailure = (error: FetchBaseQueryError) =>
   error.status === 'FETCH_ERROR' || error.status === 'TIMEOUT_ERROR';
 
 /**
@@ -104,14 +111,15 @@ export function withOfflineCache(
   string | FetchArgs,
   unknown,
   FetchBaseQueryError,
-  {},
+  OfflineCacheOptions,
   CachedMeta
 > {
   return async (args, api, extraOptions) => {
     const result = await baseQuery(args, api, extraOptions);
 
-    // Only GET requests are cached (never logins, sign-ups, etc.).
-    if (!isReadRequest(args)) {
+    // Only GET requests are cached (never logins, sign-ups, etc.), and not
+    // endpoints that opted out.
+    if (!isReadRequest(args) || extraOptions?.offlineCache === false) {
       return result;
     }
     const key = cacheKeyFor(namespace, args);

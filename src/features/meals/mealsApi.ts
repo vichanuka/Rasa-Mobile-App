@@ -3,6 +3,7 @@ import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import { config } from '../../config/env';
 import {
   freshnessOf,
+  isNetworkFailure,
   withOfflineCache,
   type Freshness,
 } from '../offline/cachedBaseQuery';
@@ -25,6 +26,11 @@ import type {
   MealListItem,
   MealSummary,
 } from './types';
+import {
+  listSavedRecipes,
+  MEALS_CACHE_NAMESPACE,
+  saveRecipe,
+} from './savedRecipes';
 
 /**
  * TheMealDB recipes, via RTK Query. Screens use the generated hooks and get
@@ -69,12 +75,25 @@ export function combineMealPages(pages: MealList[]): MealList {
   return { meals, ...combineFreshness(pages) };
 }
 
+/** One "Surprise me" tap. A new `tap` number = a new request. */
+export type RandomMealRequest = {
+  tap: number;
+  /** The recipe on screen now – not picked again from the saved ones. */
+  excludeId?: string;
+};
+
+export type RandomMeal = {
+  meal: Meal;
+  /** True when offline: picked from recipes saved on this phone. */
+  fromSaved: boolean;
+};
+
 export const mealsApi = createApi({
   reducerPath: 'mealsApi',
   // Network first; falls back to the last saved response when offline.
   baseQuery: withOfflineCache(
     fetchBaseQuery({ baseUrl: config.mealDbUrl, timeout: 15_000 }),
-    'mealsApi',
+    MEALS_CACHE_NAMESPACE,
   ),
   // Offline-first: refetch what's on screen as soon as we're back online.
   refetchOnReconnect: true,
@@ -181,6 +200,45 @@ export const mealsApi = createApi({
       }),
     }),
 
+    /**
+     * "Surprise me": a random full recipe from random.php.
+     *
+     * Its responses are NOT saved under /random.php (offlineCache: false) –
+     * replaying that would give the same "random" recipe every time offline.
+     * Instead, the recipe is saved under its own lookup.php key, so Details
+     * and Cooking mode can open it offline later. When offline, a random
+     * recipe saved on this phone is picked (not the one already on screen).
+     */
+    getRandomMeal: builder.query<RandomMeal, RandomMealRequest>({
+      extraOptions: { offlineCache: false },
+      async queryFn({ excludeId }, _api, _extraOptions, baseQuery) {
+        const result = await baseQuery('/random.php');
+
+        if (!result.error) {
+          const raw = (result.data as ApiMealsResponse<ApiMeal>).meals?.[0];
+          if (!raw) {
+            return {
+              error: { status: 'CUSTOM_ERROR', error: 'No recipe returned' },
+            };
+          }
+          saveRecipe(raw);
+          return { data: { meal: toMeal(raw), fromSaved: false } };
+        }
+
+        if (!isNetworkFailure(result.error)) {
+          return { error: result.error };
+        }
+        const saved = listSavedRecipes();
+        const choices = saved.filter(meal => meal.idMeal !== excludeId);
+        const pool = choices.length > 0 ? choices : saved;
+        if (pool.length === 0) {
+          return { error: result.error }; // offline and nothing saved yet
+        }
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        return { data: { meal: toMeal(pick), fromSaved: true } };
+      },
+    }),
+
     /** One full recipe. Unknown id → null (the API returns 200 with no meal). */
     getMealById: builder.query<Meal | null, string>({
       query: id => ({ url: '/lookup.php', params: { i: id } }),
@@ -198,4 +256,5 @@ export const {
   useGetMealByIdQuery,
   useGetAllMealsPagesInfiniteQuery,
   useSearchMealsQuery,
+  useGetRandomMealQuery,
 } = mealsApi;

@@ -162,3 +162,100 @@ describe('combineMealPages', () => {
     });
   });
 });
+
+describe('getRandomMeal ("Surprise me")', () => {
+  let fetchSpy: jest.SpyInstance;
+
+  const fullRecipe = (id: string) => ({
+    ...summary(id),
+    strCategory: 'Side',
+    strArea: null,
+    strCountry: 'Botswana',
+    strInstructions: 'Mix.\r\nBake.',
+    strTags: null,
+    strYoutube: null,
+    strSource: null,
+    strIngredient1: 'Flour',
+    strMeasure1: '2 cups',
+  });
+
+  const goOffline = () =>
+    jest
+      .spyOn(globalThis, 'fetch')
+      .mockRejectedValue(new TypeError('Network request failed'));
+
+  async function surprise(excludeId?: string) {
+    const store = setupStore();
+    const request = store.dispatch(
+      mealsApi.endpoints.getRandomMeal.initiate({ tap: 1, excludeId }),
+    );
+    const result = await request;
+    request.unsubscribe();
+    store.dispatch(mealsApi.util.resetApiState());
+    return result;
+  }
+
+  beforeEach(() => storage.clearAll());
+  afterEach(async () => {
+    fetchSpy.mockRestore();
+    await new Promise<void>(resolve => setTimeout(resolve, 0));
+  });
+
+  it('returns random.php’s recipe and saves it for offline use', async () => {
+    fetchSpy = fakeMealDb({
+      'random.php': { body: { meals: [fullRecipe('42')] } },
+    });
+
+    const { data } = await surprise();
+
+    expect(data?.fromSaved).toBe(false);
+    expect(data?.meal).toMatchObject({
+      id: '42',
+      name: 'Meal 42',
+      area: 'Botswana', // from strCountry
+      ingredients: [{ name: 'Flour', measure: '2 cups' }],
+    });
+    // Saved as a full recipe – not as the "random" response.
+    expect(storage.contains('apiCache:mealsApi:/lookup.php?i=42')).toBe(true);
+    expect(storage.contains('apiCache:mealsApi:/random.php')).toBe(false);
+  });
+
+  it('offline: picks a saved recipe other than the one on screen', async () => {
+    fetchSpy = fakeMealDb({
+      'random.php': { body: { meals: [fullRecipe('1')] } },
+    });
+    await surprise(); // online: recipe 1 is saved
+    fetchSpy.mockRestore();
+    fetchSpy = fakeMealDb({
+      'random.php': { body: { meals: [fullRecipe('2')] } },
+    });
+    await surprise(); // recipe 2 is saved
+    fetchSpy.mockRestore();
+
+    fetchSpy = goOffline();
+    const { data } = await surprise('1');
+
+    expect(data).toMatchObject({ fromSaved: true, meal: { id: '2' } });
+  });
+
+  it('offline with nothing saved: a network error', async () => {
+    fetchSpy = goOffline();
+
+    const result = await surprise();
+
+    expect(result.error).toMatchObject({ status: 'FETCH_ERROR' });
+  });
+
+  it('server error: the error, not a saved recipe', async () => {
+    fetchSpy = fakeMealDb({
+      'random.php': { body: { meals: [fullRecipe('1')] } },
+    });
+    await surprise();
+    fetchSpy.mockRestore();
+    fetchSpy = fakeMealDb({ 'random.php': { status: 500, body: {} } });
+
+    const result = await surprise();
+
+    expect(result.error).toMatchObject({ status: 500 });
+  });
+});

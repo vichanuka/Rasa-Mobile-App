@@ -122,7 +122,8 @@ export const normaliseSearchTerm = (text: string) =>
 export const toMeal = (meal: ApiMeal): Meal => ({
   ...toMealSummary(meal),
   category: orNull(meal.strCategory),
-  area: orNull(meal.strArea),
+  // Newer TheMealDB recipes put the cuisine in strCountry instead.
+  area: orNull(meal.strArea) ?? orNull(meal.strCountry),
   instructions: clean(meal.strInstructions),
   // "Meat,Casserole," → ['Meat', 'Casserole']
   tags: clean(meal.strTags)

@@ -175,3 +175,20 @@ describe('freshnessOf', () => {
     });
   });
 });
+
+describe('withOfflineCache – endpoints that opt out', () => {
+  const random = '/random.php';
+
+  it('neither saves nor replays responses when offlineCache is false', async () => {
+    const cache = createMemoryCache();
+    const online = withOfflineCache(succeeds({ meals: [] }), 'test', cache);
+    await online(random, api, { offlineCache: false });
+    expect(cache.entries.size).toBe(0);
+
+    // Even with a saved copy, an opted-out endpoint gets the real error.
+    cache.write(cacheKeyFor('test', random), { data: 'old', savedAt: 1 });
+    const offlineQuery = withOfflineCache(fails(offline), 'test', cache);
+    const result = await offlineQuery(random, api, { offlineCache: false });
+    expect(result.error).toEqual(offline);
+  });
+});
