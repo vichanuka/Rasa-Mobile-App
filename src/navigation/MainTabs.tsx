@@ -1,11 +1,15 @@
 import {
+  BottomTabBar,
+  type BottomTabBarProps,
   createBottomTabNavigator,
   type BottomTabNavigationOptions,
 } from '@react-navigation/bottom-tabs';
 import type { RouteProp } from '@react-navigation/native';
+import { View } from 'react-native';
 
 import { useAppSelector } from '../app/hooks';
 import { selectFavouriteCount } from '../features/favourites/favouritesSlice';
+import { OfflineBanner } from '../features/offline/OfflineBanner';
 import { ProfileScreen } from '../features/settings/screens/ProfileScreen';
 import { Icon, type IconName } from '../shared/components';
 import { colors } from '../shared/theme/tokens';
@@ -34,12 +38,21 @@ const screenOptions = ({
   ),
 });
 
+// The offline banner sits just above the tab bar, so it shows on every
+// logged-in screen (including Details) without covering any header.
+const renderTabBar = (props: BottomTabBarProps) => (
+  <View>
+    <OfflineBanner />
+    <BottomTabBar {...props} />
+  </View>
+);
+
 /** Bottom tabs shown to a logged-in user. */
 export function MainTabs() {
   const favouriteCount = useAppSelector(selectFavouriteCount);
 
   return (
-    <Tab.Navigator screenOptions={screenOptions}>
+    <Tab.Navigator screenOptions={screenOptions} tabBar={renderTabBar}>
       <Tab.Screen
         name="HomeTab"
         component={HomeStack}

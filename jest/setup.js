@@ -35,3 +35,8 @@ jest.mock('react-native-nitro-modules', () => ({
     hasHybridObject: jest.fn(() => false),
   },
 }));
+
+// NetInfo is native; use the official mock it ships for Jest (reports "online").
+jest.mock('@react-native-community/netinfo', () =>
+  require('@react-native-community/netinfo/jest/netinfo-mock.js'),
+);
