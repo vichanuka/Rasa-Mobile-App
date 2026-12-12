@@ -1,11 +1,16 @@
 import { skipToken } from '@reduxjs/toolkit/query';
 import { useCallback, useState } from 'react';
-import { FlatList, View } from 'react-native';
+import { FlatList, RefreshControl, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { HomeStackScreenProps } from '../../../navigation/types';
-import { LoadingState } from '../../../shared/components';
-import { spacing } from '../../../shared/theme/tokens';
+import { describeLoadError } from '../../../shared/api/errorMessages';
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+} from '../../../shared/components';
+import { colors, spacing } from '../../../shared/theme/tokens';
 import { CategoryChips } from '../components/CategoryChips';
 import { MealCard } from '../components/MealCard';
 import { useGetCategoriesQuery, useGetMealsByCategoryQuery } from '../mealsApi';
@@ -13,8 +18,12 @@ import type { MealSummary } from '../types';
 
 /**
  * Recipe list: category chips on top, meal cards below.
- * (Step 4.3 adds error / empty states and pull-to-refresh,
- *  Step 4.4 the responsive grid.)
+ *
+ * Every request has three visible outcomes besides success:
+ *  - loading  → spinner with a message
+ *  - error    → what went wrong + "Try again"
+ *  - empty    → a clear "nothing here" message
+ * Pull down on the list to refresh. (Step 4.4 adds the responsive grid.)
  */
 export function HomeScreen({ navigation }: HomeStackScreenProps<'HomeList'>) {
   const insets = useSafeAreaInsets();
@@ -27,6 +36,21 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'HomeList'>) {
 
   // skipToken: don't request meals until we know which category to show.
   const mealsQuery = useGetMealsByCategoryQuery(selectedCategory ?? skipToken);
+  // `currentData` is only ever the SELECTED category's meals. (`data` would
+  // keep showing the previous category while the new one loads.)
+  const meals = mealsQuery.currentData;
+
+  const [isPullRefreshing, setIsPullRefreshing] = useState(false);
+  const refreshMeals = mealsQuery.refetch;
+  const refreshCategories = categoriesQuery.refetch;
+  const onPullToRefresh = useCallback(async () => {
+    setIsPullRefreshing(true);
+    try {
+      await Promise.all([refreshCategories(), refreshMeals()]);
+    } finally {
+      setIsPullRefreshing(false);
+    }
+  }, [refreshCategories, refreshMeals]);
 
   // Only the id goes to Details – it loads its own data (brief requirement).
   const openMeal = useCallback(
@@ -34,37 +58,93 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'HomeList'>) {
     [navigation],
   );
 
+  /* ----------------------------- Categories ----------------------------- */
+
   if (categoriesQuery.isLoading) {
     return <LoadingState message="Loading categories…" />;
   }
 
+  if (!categoriesQuery.data) {
+    const { title, message } = describeLoadError(
+      categoriesQuery.error,
+      'recipe categories',
+    );
+    return (
+      <ErrorState
+        title={title}
+        message={message}
+        onRetry={categoriesQuery.refetch}
+      />
+    );
+  }
+
+  if (categoriesQuery.data.length === 0 || !selectedCategory) {
+    return (
+      <EmptyState
+        icon="book-open"
+        title="No recipes available"
+        message="TheMealDB didn’t return any categories. Pull down or try again later."
+        actionLabel="Try again"
+        onAction={categoriesQuery.refetch}
+      />
+    );
+  }
+
+  /* -------------------------------- Meals -------------------------------- */
+
+  const renderMeals = () => {
+    if (meals === undefined && mealsQuery.isFetching) {
+      return <LoadingState message={`Loading ${selectedCategory} recipes…`} />;
+    }
+
+    if (meals === undefined && mealsQuery.isError) {
+      const { title, message } = describeLoadError(mealsQuery.error, 'recipes');
+      return (
+        <ErrorState title={title} message={message} onRetry={refreshMeals} />
+      );
+    }
+
+    return (
+      <FlatList
+        data={meals ?? []}
+        keyExtractor={meal => meal.id}
+        renderItem={({ item }) => (
+          <MealCard
+            meal={item}
+            category={selectedCategory}
+            onPress={openMeal}
+          />
+        )}
+        ListEmptyComponent={
+          <EmptyState
+            icon="search"
+            title={`No ${selectedCategory} recipes yet`}
+            message="Try another category above."
+          />
+        }
+        refreshControl={
+          <RefreshControl
+            refreshing={isPullRefreshing}
+            onRefresh={onPullToRefresh}
+            colors={[colors.primary.DEFAULT]} // Android spinner
+            tintColor={colors.primary.DEFAULT} // iOS spinner
+          />
+        }
+        // flex-grow lets the empty state centre itself in the free space.
+        contentContainerClassName="flex-grow gap-md px-lg pt-sm"
+        contentContainerStyle={{ paddingBottom: insets.bottom + spacing.lg }}
+      />
+    );
+  };
+
   return (
     <View className="flex-1 bg-background dark:bg-background-dark">
-      {categoriesQuery.data && selectedCategory ? (
-        <CategoryChips
-          categories={categoriesQuery.data}
-          selected={selectedCategory}
-          onSelect={setPickedCategory}
-        />
-      ) : null}
-
-      {mealsQuery.isFetching && !mealsQuery.data ? (
-        <LoadingState message={`Loading ${selectedCategory ?? ''} recipes…`} />
-      ) : (
-        <FlatList
-          data={mealsQuery.data ?? []}
-          keyExtractor={meal => meal.id}
-          renderItem={({ item }) => (
-            <MealCard
-              meal={item}
-              category={selectedCategory ?? undefined}
-              onPress={openMeal}
-            />
-          )}
-          contentContainerClassName="gap-md px-lg pt-sm"
-          contentContainerStyle={{ paddingBottom: insets.bottom + spacing.lg }}
-        />
-      )}
+      <CategoryChips
+        categories={categoriesQuery.data}
+        selected={selectedCategory}
+        onSelect={setPickedCategory}
+      />
+      {renderMeals()}
     </View>
   );
 }
