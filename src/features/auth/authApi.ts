@@ -59,6 +59,8 @@ export const authApi = createApi({
         headers: { Authorization: `Bearer ${token}` },
       }),
       transformResponse: toAuthUser,
+      // A one-off check at start-up; nothing to gain from caching it.
+      keepUnusedDataFor: 0,
     }),
   }),
 });

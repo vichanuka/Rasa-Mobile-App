@@ -1,26 +1,42 @@
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useEffect } from 'react';
 
-import { useAppSelector } from '../app/hooks';
-import { selectIsLoggedIn } from '../features/auth/authSlice';
+import { useAppDispatch, useAppSelector } from '../app/hooks';
+import {
+  selectIsLoggedIn,
+  selectIsRestoringSession,
+} from '../features/auth/authSlice';
+import { restoreSession } from '../features/auth/authThunks';
 import { AuthStack } from './AuthStack';
 import { MainTabs } from './MainTabs';
+import { SplashScreen } from './SplashScreen';
 import { lightNavigationTheme } from './theme';
 import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 /**
- * Top-level navigator: shows the Auth flow when logged out and the Main tabs
- * when logged in.
+ * Top-level navigator:
+ *  - splash while the saved session is checked (app start)
+ *  - Auth flow when logged out, Main tabs when logged in
  *
- * Only one of the two screens exists at a time, so there is no way to go
- * "back" from Main into Login (or the other way). When the login state
- * changes, React Navigation swaps the screen automatically – no manual
- * navigate() call is needed.
+ * Only one of Auth / Main exists at a time, so there is no way to go "back"
+ * between them. When the login state changes, React Navigation swaps the
+ * screen automatically – no manual navigate() call is needed.
  */
 export function RootNavigator() {
+  const dispatch = useAppDispatch();
+  const isRestoring = useAppSelector(selectIsRestoringSession);
   const isLoggedIn = useAppSelector(selectIsLoggedIn);
+
+  useEffect(() => {
+    dispatch(restoreSession());
+  }, [dispatch]);
+
+  if (isRestoring) {
+    return <SplashScreen />;
+  }
 
   return (
     <NavigationContainer theme={lightNavigationTheme}>

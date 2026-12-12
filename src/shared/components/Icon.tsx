@@ -15,6 +15,10 @@ type IconProps = {
  * The only icon component used in the app (the brief requires Feather for all icons).
  * Icons can't take `className`, so the colour comes from the design tokens instead.
  */
-export function Icon({ name, size = 24, color = colors.text.DEFAULT }: IconProps) {
+export function Icon({
+  name,
+  size = 24,
+  color = colors.text.DEFAULT,
+}: IconProps) {
   return <Feather name={name} size={size} color={color} />;
 }

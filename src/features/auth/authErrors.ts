@@ -10,6 +10,20 @@ export const AUTH_ERROR_MESSAGES = {
 } as const;
 
 /**
+ * True when the server rejected the token itself (expired / invalid), as opposed
+ * to the request failing because of the network or a server problem.
+ */
+export function isInvalidTokenError(
+  error: FetchBaseQueryError | SerializedError | undefined,
+): boolean {
+  return (
+    !!error &&
+    'status' in error &&
+    (error.status === 400 || error.status === 401 || error.status === 403)
+  );
+}
+
+/**
  * Turns an RTK Query error into a message a user can understand.
  * Pure function (no React), so it is unit-tested.
  */

@@ -16,7 +16,7 @@ import { Button, Icon, TextField } from '../../../shared/components';
 import { colors, spacing } from '../../../shared/theme/tokens';
 import { useLoginMutation } from '../authApi';
 import { getLoginErrorMessage } from '../authErrors';
-import { loggedIn } from '../authSlice';
+import { startSession } from '../authThunks';
 import { loginSchema, type LoginFormValues } from '../schemas';
 
 export function LoginScreen({
@@ -60,8 +60,8 @@ export function LoginScreen({
       return;
     }
 
-    // Logged in: the root navigator sees the token and switches to the tabs.
-    dispatch(loggedIn(result.data));
+    // Save the session in the Keychain and log in; the navigator then shows the tabs.
+    await dispatch(startSession(result.data));
   };
 
   // Validates first; calls onSubmit only if every field passes.

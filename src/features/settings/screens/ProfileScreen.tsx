@@ -3,7 +3,8 @@ import { Text, View } from 'react-native';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { PlaceholderScreen } from '../../../dev/PlaceholderScreen';
 import { Button } from '../../../shared/components';
-import { loggedOut, selectCurrentUser } from '../../auth/authSlice';
+import { selectCurrentUser } from '../../auth/authSlice';
+import { logout } from '../../auth/authThunks';
 
 // Placeholder – the full profile (avatar, email) and theme toggle come in Steps 3.5 and 7.1.
 export function ProfileScreen() {
@@ -25,7 +26,7 @@ export function ProfileScreen() {
           title="Log out"
           variant="secondary"
           icon="log-out"
-          onPress={() => dispatch(loggedOut())}
+          onPress={() => dispatch(logout())}
         />
       </View>
     </PlaceholderScreen>
