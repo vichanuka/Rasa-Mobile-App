@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { Alert, Image, Linking, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { HomeStackScreenProps } from '../../../navigation/types';
+import type { DetailsScreenProps } from '../../../navigation/types';
 import { describeLoadError } from '../../../shared/api/errorMessages';
 import {
   Button,
@@ -22,10 +22,7 @@ import type { Meal } from '../types';
  * Full recipe. Receives only `mealId` (never the whole object) and loads its
  * own data, as the brief requires.
  */
-export function DetailsScreen({
-  navigation,
-  route,
-}: HomeStackScreenProps<'Details'>) {
+export function DetailsScreen({ navigation, route }: DetailsScreenProps) {
   const { mealId } = route.params;
   const {
     data: meal,

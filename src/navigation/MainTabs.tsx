@@ -4,10 +4,12 @@ import {
 } from '@react-navigation/bottom-tabs';
 import type { RouteProp } from '@react-navigation/native';
 
-import { FavouritesScreen } from '../features/favourites/screens/FavouritesScreen';
+import { useAppSelector } from '../app/hooks';
+import { selectFavouriteCount } from '../features/favourites/favouritesSlice';
 import { ProfileScreen } from '../features/settings/screens/ProfileScreen';
 import { Icon, type IconName } from '../shared/components';
 import { colors } from '../shared/theme/tokens';
+import { FavouritesStack } from './FavouritesStack';
 import { HomeStack } from './HomeStack';
 import type { MainTabParamList } from './types';
 
@@ -34,6 +36,8 @@ const screenOptions = ({
 
 /** Bottom tabs shown to a logged-in user. */
 export function MainTabs() {
+  const favouriteCount = useAppSelector(selectFavouriteCount);
+
   return (
     <Tab.Navigator screenOptions={screenOptions}>
       <Tab.Screen
@@ -44,8 +48,14 @@ export function MainTabs() {
       />
       <Tab.Screen
         name="FavouritesTab"
-        component={FavouritesScreen}
-        options={{ title: 'Favourites' }}
+        component={FavouritesStack}
+        options={{
+          title: 'Favourites',
+          headerShown: false, // FavouritesStack draws its own header
+          // Small number on the tab icon; hidden when there are none.
+          tabBarBadge: favouriteCount > 0 ? favouriteCount : undefined,
+          tabBarBadgeStyle: { backgroundColor: colors.primary.DEFAULT },
+        }}
       />
       <Tab.Screen
         name="ProfileTab"
