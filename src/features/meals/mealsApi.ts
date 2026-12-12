@@ -1,6 +1,7 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
 import { config } from '../../config/env';
+import { withOfflineCache } from '../offline/cachedBaseQuery';
 import { toCategory, toMeal, toMealSummary } from './mealMappers';
 import type {
   ApiCategoriesResponse,
@@ -17,12 +18,16 @@ import type {
  * data, loading and error state for free; responses are cached per argument,
  * so going back to a category already loaded is instant.
  *
- * (Step 6.2 swaps fetchBaseQuery for a version that also caches to disk,
- * for the offline-first twist.)
+ * Offline-first: every response is also saved to disk, and served from there
+ * when the device is offline (see offline/cachedBaseQuery.ts).
  */
 export const mealsApi = createApi({
   reducerPath: 'mealsApi',
-  baseQuery: fetchBaseQuery({ baseUrl: config.mealDbUrl, timeout: 15_000 }),
+  // Network first; falls back to the last saved response when offline.
+  baseQuery: withOfflineCache(
+    fetchBaseQuery({ baseUrl: config.mealDbUrl, timeout: 15_000 }),
+    'mealsApi',
+  ),
   endpoints: builder => ({
     getCategories: builder.query<Category[], void>({
       query: () => '/categories.php',

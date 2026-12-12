@@ -3,6 +3,7 @@ import { Pressable } from 'react-native';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { Icon } from '../../../shared/components';
 import { colors } from '../../../shared/theme/tokens';
+import { mealsApi } from '../../meals/mealsApi';
 import type { MealSummary } from '../../meals/types';
 import { favouriteToggled, selectIsFavourite } from '../favouritesSlice';
 
@@ -30,6 +31,16 @@ export function FavouriteButton({
   const isFavourite = useAppSelector(state =>
     selectIsFavourite(state, meal.id),
   );
+  const prefetchRecipe = mealsApi.usePrefetch('getMealById');
+
+  const toggle = () => {
+    if (!isFavourite) {
+      // Download the full recipe now, so it is saved to disk and opens
+      // offline later ("all favourites available offline").
+      prefetchRecipe(meal.id);
+    }
+    dispatch(favouriteToggled({ ...meal, category }));
+  };
 
   const shape =
     variant === 'large'
@@ -44,7 +55,7 @@ export function FavouriteButton({
 
   return (
     <Pressable
-      onPress={() => dispatch(favouriteToggled({ ...meal, category }))}
+      onPress={toggle}
       accessibilityRole="button"
       accessibilityLabel={
         isFavourite
