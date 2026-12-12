@@ -1,9 +1,8 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
+import { config } from '../../config/env';
 import type { AuthUser } from './authSlice';
 import type { LoginFormValues, RegisterFormValues } from './schemas';
-
-const DUMMYJSON_URL = 'https://dummyjson.com';
 
 // How long a DummyJSON token stays valid. Long enough that a restarted app
 // can restore the session (Step 3.4) instead of asking to log in again.
@@ -44,7 +43,7 @@ export const toAuthUser = (data: AuthUser): AuthUser => ({
  */
 export const authApi = createApi({
   reducerPath: 'authApi',
-  baseQuery: fetchBaseQuery({ baseUrl: DUMMYJSON_URL, timeout: 15_000 }),
+  baseQuery: fetchBaseQuery({ baseUrl: config.dummyJsonUrl, timeout: 15_000 }),
   endpoints: builder => ({
     login: builder.mutation<LoginResult, LoginFormValues>({
       query: ({ username, password }) => ({

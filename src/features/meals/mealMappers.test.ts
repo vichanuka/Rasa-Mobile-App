@@ -1,0 +1,95 @@
+import { toIngredients, toMeal } from './mealMappers';
+import type { ApiMeal } from './types';
+
+/** A recipe as TheMealDB sends it (trimmed down from lookup.php?i=52772). */
+const apiMeal: ApiMeal = {
+  idMeal: '52772',
+  strMeal: 'Teriyaki Chicken Casserole',
+  strMealThumb:
+    'https://www.themealdb.com/images/media/meals/wvpsxx1468256321.jpg',
+  strCategory: 'Chicken',
+  strArea: 'Japanese',
+  strInstructions: '  Preheat oven to 350° F.\r\nBake.  ',
+  strTags: 'Meat,Casserole',
+  strYoutube: 'https://www.youtube.com/watch?v=4aZr5hZXP_s',
+  strSource: '',
+  strIngredient1: 'soy sauce',
+  strMeasure1: '3/4 cup',
+  strIngredient2: ' water ',
+  strMeasure2: ' 1/2 cup ',
+  strIngredient3: 'salt',
+  strMeasure3: null, // ingredient with no amount
+  strIngredient4: '', // unused slots: '' or null
+  strMeasure4: '',
+  strIngredient5: null,
+  strMeasure5: null,
+};
+
+describe('toIngredients', () => {
+  it('pairs each ingredient with its measure and skips empty slots', () => {
+    expect(toIngredients(apiMeal)).toEqual([
+      { name: 'soy sauce', measure: '3/4 cup' },
+      { name: 'water', measure: '1/2 cup' },
+      { name: 'salt', measure: '' },
+    ]);
+  });
+
+  it('returns an empty list when a recipe has no ingredients', () => {
+    expect(
+      toIngredients({
+        ...apiMeal,
+        strIngredient1: '',
+        strIngredient2: null,
+        strIngredient3: ' ',
+      }),
+    ).toEqual([]);
+  });
+
+  it('reads all 20 slots, including the last one', () => {
+    expect(
+      toIngredients({
+        ...apiMeal,
+        strIngredient20: 'parsley',
+        strMeasure20: 'to garnish',
+      }),
+    ).toContainEqual({ name: 'parsley', measure: 'to garnish' });
+  });
+});
+
+describe('toMeal', () => {
+  it('maps the raw API fields to the app model', () => {
+    expect(toMeal(apiMeal)).toMatchObject({
+      id: '52772',
+      name: 'Teriyaki Chicken Casserole',
+      category: 'Chicken',
+      area: 'Japanese',
+      instructions: 'Preheat oven to 350° F.\r\nBake.',
+      tags: ['Meat', 'Casserole'],
+      youtubeUrl: 'https://www.youtube.com/watch?v=4aZr5hZXP_s',
+      sourceUrl: null, // '' becomes null so the UI can just check for a value
+    });
+  });
+
+  it('handles missing optional fields', () => {
+    const meal = toMeal({
+      ...apiMeal,
+      strTags: null,
+      strYoutube: null,
+      strArea: null,
+      strInstructions: null,
+    });
+    expect(meal).toMatchObject({
+      tags: [],
+      youtubeUrl: null,
+      area: null,
+      instructions: '',
+    });
+  });
+
+  it('ignores stray commas in tags', () => {
+    expect(toMeal({ ...apiMeal, strTags: 'Meat,,Casserole,' }).tags).toEqual([
+      'Meat',
+      'Casserole',
+    ]);
+  });
+});
