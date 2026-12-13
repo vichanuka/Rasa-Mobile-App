@@ -9,7 +9,7 @@ The application is designed to remain useful even when the device has no interne
 ## Links
 
 - **Demo Video:** [Add your demo video link here]
-- **APK Download:** [Add your GitHub Release APK link here]
+- **APK Download:** [Rasa v1.0.0 release](https://github.com/vichanuka/Rasa-Mobile-App/releases/tag/v1.0.0)
 - **AI Usage Documentation:** [AI_USAGE.md](AI_USAGE.md)
 - **GitHub Repository:** https://github.com/vichanuka/Rasa-Mobile-App
 
